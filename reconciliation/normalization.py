@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Optional, Union
 
@@ -125,3 +125,32 @@ def only_digits(text: Optional[str]) -> str:
     if not text:
         return ""
     return re.sub(r"\D", "", str(text))
+
+
+def to_cents(amount: float) -> int:
+    """Converte valor float para inteiro de centavos, evitando erros de ponto flutuante.
+
+    Comparacoes de valor monetario no motor de matching sao feitas em
+    centavos inteiros para serem exatas e deterministicas.
+    """
+    return int(round(amount * 100))
+
+
+def business_days_between(date_a: str, date_b: str) -> int:
+    """Numero de dias uteis (seg-sex) estritamente entre duas datas ISO.
+
+    A ordem das datas nao importa; o resultado e sempre >= 0. Nao considera
+    feriados - apenas fins de semana - para manter o calculo deterministico
+    sem depender de tabela de feriados regional.
+    """
+    d1 = date.fromisoformat(date_a)
+    d2 = date.fromisoformat(date_b)
+    if d1 > d2:
+        d1, d2 = d2, d1
+    days = 0
+    current = d1
+    while current < d2:
+        current += timedelta(days=1)
+        if current.weekday() < 5:
+            days += 1
+    return days

@@ -21,13 +21,17 @@ from __future__ import annotations
 
 import itertools
 from dataclasses import dataclass
-from datetime import date, timedelta
 from typing import List, Optional, Tuple
 
 from rapidfuzz import fuzz
 
 from reconciliation.models import BankTransaction, ERPEntry, MatchingResult, MatchResult
-from reconciliation.normalization import normalize_text, only_digits
+from reconciliation.normalization import (
+    business_days_between,
+    normalize_text,
+    only_digits,
+    to_cents,
+)
 
 
 @dataclass
@@ -41,23 +45,10 @@ class MatchingConfig:
     tier4_max_candidates: int = 20
 
 
-def _cents(amount: float) -> int:
-    return int(round(amount * 100))
-
-
-def _business_days_delta(date_a: str, date_b: str) -> int:
-    """Numero de dias uteis (seg-sex) estritamente entre duas datas ISO."""
-    d1 = date.fromisoformat(date_a)
-    d2 = date.fromisoformat(date_b)
-    if d1 > d2:
-        d1, d2 = d2, d1
-    days = 0
-    current = d1
-    while current < d2:
-        current += timedelta(days=1)
-        if current.weekday() < 5:
-            days += 1
-    return days
+# Aliases locais para os helpers publicos de normalization (nomes curtos usados
+# em todo o modulo desde a primeira versao do engine).
+_cents = to_cents
+_business_days_delta = business_days_between
 
 
 def _reference_matches(bank: BankTransaction, erp: ERPEntry) -> Optional[str]:
