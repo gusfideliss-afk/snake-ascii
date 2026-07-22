@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conciliação Bancária — Consulting Now</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Design system Consulting Now — reaproveitado do Gerador de DRE. */
+:root{
+  --navy:#06172F; --navy-2:#0B2447; --blue:#2046CD; --blue-2:#224AD6;
+  --blue-soft:#EEF2FC; --blue-line:#C7D4F2;
+  --bg:#F4F6FA; --card:#FFFFFF; --line:#E3E8EF; --line-2:#D3DAE4;
+  --ink:#16212E; --muted:#66758A;
+  --green:#1B6E3F; --green-bg:#E7F4EC;
+  --amber:#96601A; --amber-bg:#FBF0DE;
+  --red:#A82F2F; --red-bg:#FBE7E7;
+  --shadow-sm:0 1px 2px rgba(6,23,47,.06);
+  --shadow-md:0 4px 16px rgba(6,23,47,.10);
+  --shadow-lg:0 16px 48px rgba(6,23,47,.22);
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Inter","Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:13px;-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(120deg,var(--navy) 0%,var(--navy-2) 62%,#10306B 100%);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.06)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--blue),#3d63e6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;box-shadow:0 2px 8px rgba(32,70,205,.45)}
+.brand .wordmark{font-weight:800;font-size:15px;letter-spacing:.01em}
+.brand-sep{width:1px;height:24px;background:rgba(255,255,255,.22)}
+.brand .subtitle{color:#C8D6EE;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+header .sp{flex:1}
+.op-badge{display:flex;align-items:center;gap:8px;font-size:12px;color:#C8D6EE}
+.op-badge input{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:7px;padding:6px 10px;font-family:inherit;font-size:12px;width:150px}
+.op-badge input::placeholder{color:#8ea3c4}
+.op-badge input:focus{outline:none;border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.14)}
+button{font-family:inherit;font-size:12.5px;font-weight:600;border:0;border-radius:8px;padding:8px 15px;cursor:pointer;transition:.14s;display:inline-flex;align-items:center;gap:7px;justify-content:center;letter-spacing:.01em}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 1px 6px rgba(32,70,205,.28)}
+.btn-primary:hover{background:#1B3CB0}
+.btn-sec{background:#fff;color:var(--ink);border:1px solid var(--line-2)}
+.btn-sec:hover{background:#F2F5F9;border-color:#BFC9D6}
+.btn-gho{background:transparent;border:1px solid var(--line-2);color:var(--muted)}
+.btn-gho:hover{background:#F2F5F9;color:var(--ink)}
+.btn-ok{background:var(--green);color:#fff}
+.btn-ok:hover{filter:brightness(1.08)}
+.btn-warn{background:#fff;color:var(--amber);border:1px solid #E7C99A}
+.btn-warn:hover{background:var(--amber-bg)}
+.btn-sm{padding:5px 10px;font-size:11.5px;border-radius:7px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button svg{flex:none}
+main{max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+.upload-wrap{max-width:720px;margin:40px auto}
+.upload-card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-md);padding:34px 36px}
+.upload-card h1{font-size:19px;font-weight:800;color:var(--navy);letter-spacing:-.01em}
+.upload-card .lead{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.6}
+.note{background:var(--blue-soft);border:1px solid var(--blue-line);color:#20408F;border-radius:9px;padding:9px 13px;font-size:12px;margin-top:14px;line-height:1.5}
+.drops{display:grid;gap:14px;margin-top:20px}
+.drop{border:1.5px dashed var(--line-2);border-radius:12px;padding:16px 18px;display:flex;align-items:center;gap:14px;transition:.14s;cursor:pointer;background:#FBFCFE}
+.drop:hover{border-color:var(--blue);background:var(--blue-soft)}
+.drop.has-file{border-style:solid;border-color:var(--blue);background:var(--blue-soft)}
+.drop .ic{width:38px;height:38px;border-radius:9px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--blue);flex:none}
+.drop .txt{flex:1;min-width:0}
+.drop .txt b{font-size:13.5px;color:var(--ink);display:block}
+.drop .txt .req{font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.05em}
+.drop .txt .opt{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.drop .txt small{color:var(--muted);font-size:11.5px;display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drop input[type=file]{display:none}
+.upload-actions{display:flex;gap:10px;margin-top:24px;align-items:center}
+.upload-actions .sp{flex:1}
+.err-msg{color:var(--red);font-size:12.5px;margin-top:14px;background:var(--red-bg);border:1px solid #E8C9C9;padding:9px 13px;border-radius:9px;display:none}
+.err-msg.show{display:block}
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}
+@media(max-width:1050px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+.kpi-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 17px;box-shadow:var(--shadow-sm)}
+.kpi-card .label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.kpi-card .value{font-size:22px;font-weight:800;color:var(--navy);margin-top:7px;letter-spacing:-.01em}
+.kpi-card .value.neg{color:var(--red)}
+.kpi-card .sub{font-size:11.5px;color:var(--muted);margin-top:4px}
+.kpi-card .bar{height:6px;background:#E6EAF1;border-radius:3px;overflow:hidden;margin-top:9px}
+.kpi-card .bar > i{display:block;height:100%;background:var(--blue);border-radius:3px;transition:width .3s}
+nav.tabs{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px 12px 0 0;border-bottom:0;padding:0 10px}
+nav.tabs button{background:transparent;color:var(--muted);border-radius:0;font-weight:600;padding:13px 16px;border-bottom:2px solid transparent;font-size:12.5px}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button.active{color:var(--navy);border-bottom-color:var(--blue)}
+nav.tabs button .count{display:inline-block;background:var(--blue-soft);color:var(--blue);border-radius:20px;padding:1px 8px;font-size:10.5px;font-weight:700;margin-left:6px}
+nav.tabs button.active .count{background:var(--blue);color:#fff}
+nav.tabs .sp{flex:1}
+nav.tabs .toolbar{display:flex;align-items:center;gap:8px;padding:7px 0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:0 0 12px 12px;box-shadow:var(--shadow-sm);display:none}
+.panel.active{display:block}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.split .col{padding:0}
+.split .col:first-child{border-right:1px solid var(--line)}
+.col-head{padding:12px 16px;border-bottom:1px solid var(--line);background:#FBFCFE;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:2}
+.col-head h3{font-size:12.5px;font-weight:700;color:var(--navy)}
+.col-head .cnt{font-size:11px;color:var(--muted)}
+.col-head .sp{flex:1}
+.col-head input.search{padding:6px 10px;border:1px solid var(--line-2);border-radius:7px;font-family:inherit;font-size:12px;width:160px}
+.col-head input.search:focus{outline:2px solid rgba(32,70,205,.3);outline-offset:0}
+.rows{max-height:min(56vh,560px);overflow:auto}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid #EEF1F6;cursor:pointer;transition:.1s}
+.row:hover{background:#F7F9FD}
+.row.sel{background:var(--blue-soft);box-shadow:inset 3px 0 0 var(--blue)}
+.row .chk{width:16px;height:16px;flex:none;accent-color:var(--blue);cursor:pointer}
+.row .main{flex:1;min-width:0}
+.row .desc{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .meta{font-size:11px;color:var(--muted);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap}
+.row .amt{font-size:13px;font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .amt.pos{color:var(--green)}
+.row .amt.neg{color:var(--red)}
+.row .fee-btn{opacity:0;transition:.12s}
+.row:hover .fee-btn{opacity:1}
+.empty{padding:40px 20px;text-align:center;color:#93A2B8;font-size:13px;line-height:1.7}
+.match-bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 -4px 14px rgba(6,23,47,.05)}
+.match-bar .info{flex:1;font-size:12.5px;color:var(--muted)}
+.match-bar .info b{color:var(--navy)}
+.match-bar .info .warn{color:var(--amber)}
+.list{padding:6px 0}
+.item{padding:13px 18px;border-bottom:1px solid #EEF1F6;display:flex;align-items:center;gap:14px}
+.item:last-child{border-bottom:0}
+.item .grow{flex:1;min-width:0}
+.item .line1{font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.item .line2{font-size:11.5px;color:var(--muted);margin-top:3px}
+.item .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item .amt.pos{color:var(--green)} .item .amt.neg{color:var(--red)}
+.item .actions{display:flex;gap:7px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2.5px 9px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.02em}
+.b-tier1{background:var(--green-bg);color:var(--green)}
+.b-tier2{background:#E4EEFB;color:#1E4FA8}
+.b-tier3{background:var(--amber-bg);color:var(--amber)}
+.b-tier4{background:#EDE7FB;color:#5B3FA8}
+.b-auto{background:var(--green-bg);color:var(--green)}
+.b-manual{background:#E4EEFB;color:#1E4FA8}
+.b-fee{background:var(--amber-bg);color:var(--amber)}
+.b-conf{background:var(--blue-soft);color:var(--blue)}
+table.tbl{width:100%;border-collapse:collapse;font-size:12px}
+table.tbl th{text-align:left;padding:10px 14px;background:#FBFCFE;border-bottom:1px solid var(--line);color:var(--navy);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0}
+table.tbl td{padding:9px 14px;border-bottom:1px solid #EEF1F6;color:var(--ink)}
+table.tbl tr:hover td{background:#F7F9FD}
+.tbl-wrap{max-height:min(60vh,600px);overflow:auto}
+.anchor-strip{display:flex;gap:20px;align-items:center;background:linear-gradient(180deg,#FBFCFE,#F6F8FC);border:1px solid var(--line);border-radius:10px;padding:11px 18px;margin-bottom:16px;font-size:12px;flex-wrap:wrap}
+.anchor-strip .a{display:flex;flex-direction:column;gap:1px}
+.anchor-strip .a span{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.anchor-strip .a b{color:var(--navy);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.anchor-strip .lock{margin-left:auto;color:var(--muted);font-size:11px;display:flex;align-items:center;gap:6px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:11px 20px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:.25s;z-index:100}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--red)}
+.overlay{position:fixed;inset:0;background:rgba(6,23,47,.5);display:none;align-items:center;justify-content:center;z-index:50}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:26px;width:400px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:16px}
+.modal h2{font-size:16px;font-weight:800;color:var(--navy)}
+.modal label{font-size:12.5px;color:#3A4A5C;display:flex;flex-direction:column;gap:6px;font-weight:600}
+.modal input,.modal select{padding:9px 11px;border:1px solid var(--line-2);border-radius:8px;font-size:13px;font-family:inherit}
+.modal input:focus,.modal select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(32,70,205,.14)}
+.modal .fee-target{background:var(--blue-soft);border:1px solid var(--blue-line);border-radius:9px;padding:10px 13px;font-size:12.5px}
+.modal .fee-target b{color:var(--navy)}
+.modal-actions{display:flex;gap:10px}
+.modal-actions button{flex:1;padding:10px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark">CN</div>
+    <div class="wordmark">Consulting&nbsp;Now</div>
+  </div>
+  <span class="brand-sep"></span>
+  <span class="subtitle">Conciliação Bancária</span>
+  <span class="sp"></span>
+  <div class="op-badge">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <input type="text" id="operatorName" placeholder="Operador" value="operador" maxlength="40" title="Nome do operador (registrado no log de auditoria)">
+  </div>
+</header>
+
+<main>
+  <!-- ============ TELA DE UPLOAD ============ -->
+  <section id="uploadScreen" class="upload-wrap">
+    <div class="upload-card">
+      <h1>Nova conciliação</h1>
+      <p class="lead">Importe o extrato bancário (OFX) e os relatórios de Contas a Pagar e a Receber do ERP. O motor cruza tudo automaticamente e destaca só as exceções para você resolver.</p>
+      <div class="note">🖥️ Versão local de testes — roda 100% no seu navegador, sem servidor. Suporta <b>OFX</b> e <b>CSV</b>. (Para importar <b>.XLSX</b> use a versão FastAPI.)</div>
+
+      <div class="drops">
+        <label class="drop" id="drop-ofx">
+          <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span>
+          <span class="txt"><span class="req">Obrigatório</span><b>Extrato Bancário (.OFX)</b><small id="name-ofx">Clique para selecionar o arquivo .ofx</small></span>
+          <input type="file" id="file-ofx" accept=".ofx,.OFX">
+        </label>
+        <label class="drop" id="drop-pagar">
+          <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7 7 7-7"/></svg></span>
+          <span class="txt"><span class="opt">Opcional</span><b>Contas a Pagar (.CSV)</b><small id="name-pagar">Saídas — serão tratadas como valores negativos</small></span>
+          <input type="file" id="file-pagar" accept=".csv">
+        </label>
+        <label class="drop" id="drop-receber">
+          <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7-7 7 7"/></svg></span>
+          <span class="txt"><span class="opt">Opcional</span><b>Contas a Receber (.CSV)</b><small id="name-receber">Entradas — serão tratadas como valores positivos</small></span>
+          <input type="file" id="file-receber" accept=".csv">
+        </label>
+      </div>
+
+      <div class="err-msg" id="uploadErr"></div>
+      <div class="upload-actions">
+        <span class="sp"></span>
+        <button class="btn-primary" id="btnConciliar" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          Conciliar
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section id="dashboard" class="hidden">
+    <div class="anchor-strip" id="anchorStrip"></div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <nav class="tabs">
+      <button data-tab="pend" class="active">Pendências <span class="count" id="cnt-pend">0</span></button>
+      <button data-tab="sug">Sugestões <span class="count" id="cnt-sug">0</span></button>
+      <button data-tab="conc">Conciliados <span class="count" id="cnt-conc">0</span></button>
+      <button data-tab="audit">Auditoria <span class="count" id="cnt-audit">0</span></button>
+      <span class="sp"></span>
+      <div class="toolbar">
+        <button class="btn-sec btn-sm" id="btnExportCsv">Exportar CSV</button>
+        <button class="btn-gho btn-sm" id="btnNewRecon">Nova</button>
+      </div>
+    </nav>
+
+    <div class="panel active" id="panel-pend">
+      <div class="split">
+        <div class="col">
+          <div class="col-head"><h3>Extrato Bancário</h3><span class="cnt" id="pendBankCnt"></span><span class="sp"></span><input type="text" class="search" id="searchBank" placeholder="Filtrar..."></div>
+          <div class="rows" id="pendBankRows"></div>
+        </div>
+        <div class="col">
+          <div class="col-head"><h3>Títulos do ERP</h3><span class="cnt" id="pendErpCnt"></span><span class="sp"></span><input type="text" class="search" id="searchErp" placeholder="Filtrar..."></div>
+          <div class="rows" id="pendErpRows"></div>
+        </div>
+      </div>
+      <div class="match-bar">
+        <div class="info" id="matchInfo">Selecione 1 lançamento do banco e 1 ou mais títulos do ERP para conciliar.</div>
+        <button class="btn-gho btn-sm" id="btnClearSel">Limpar seleção</button>
+        <button class="btn-ok" id="btnConfirmMatch" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          Confirmar Match
+        </button>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-sug"><div class="list" id="sugList"></div></div>
+    <div class="panel" id="panel-conc"><div class="list" id="concList"></div></div>
+    <div class="panel" id="panel-audit">
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Data/Hora</th><th>Operador</th><th>Ação</th><th>Tipo</th><th>Valor</th><th>Detalhe</th></tr></thead>
+        <tbody id="auditBody"></tbody>
+      </table></div>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="feeModal">
+  <div class="modal">
+    <h2>Baixar como despesa bancária</h2>
+    <div class="fee-target" id="feeTarget"></div>
+    <label>Categoria da despesa
+      <select id="feeCategory">
+        <option>Tarifas Bancárias</option><option>IOF</option><option>Juros / Encargos</option>
+        <option>Impostos (IR/CSLL)</option><option>Tarifa Pix / TED / DOC</option><option>Outras Despesas Bancárias</option>
+      </select>
+    </label>
+    <label>Observação (opcional)<input type="text" id="feeDetail" placeholder="ex: manutenção de conta - janeiro" maxlength="120"></label>
+    <div class="modal-actions"><button class="btn-warn" id="btnFeeConfirm">Baixar despesa</button><button class="btn-sec" id="btnFeeCancel">Cancelar</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ==========================================================================
+   MOTOR DE CONCILIAÇÃO — porta client-side da lógica Python (100% no browser)
+   ========================================================================== */
+
+/* ------------------------------- normalização ------------------------------ */
+function removeAccents(s){ return s.normalize("NFD").replace(/[̀-ͯ]/g,""); }
+function normalizeText(s){
+  if(s==null) return "";
+  s = removeAccents(String(s)).toUpperCase();
+  s = s.replace(/[^A-Z0-9 ]/g," ").replace(/\s+/g," ").trim();
+  return s;
+}
+function onlyDigits(s){ return s==null ? "" : String(s).replace(/\D/g,""); }
+function toCents(v){ return Math.round(v*100); }
+
+function parseDateToIso(value){
+  if(value==null || String(value).trim()==="") throw new Error("Data ausente");
+  const t = String(value).trim();
+  // OFX: 20240115120000[-3:BRT] ou 20240115
+  const m8 = t.match(/^(\d{8})/);
+  if(m8){
+    const y=+m8[1].slice(0,4), mo=+m8[1].slice(4,6), d=+m8[1].slice(6,8);
+    if(mo>=1&&mo<=12&&d>=1&&d<=31) return iso(y,mo,d);
+  }
+  let m;
+  if(m=t.match(/^(\d{4})-(\d{2})-(\d{2})$/)) return iso(+m[1],+m[2],+m[3]);
+  if(m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)) return iso(+m[3],+m[2],+m[1]);
+  if(m=t.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/)) return iso(+m[3],+m[2],+m[1]);
+  if(m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2})$/)){ let y=+m[3]; y+= y<70?2000:1900; return iso(y,+m[2],+m[1]); }
+  if(m=t.match(/^(\d{4})\/(\d{2})\/(\d{2})$/)) return iso(+m[1],+m[2],+m[3]);
+  throw new Error("Formato de data não reconhecido: "+value);
+}
+function iso(y,mo,d){ return `${String(y).padStart(4,"0")}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
+
+function normalizeAmount(value, forceSign){
+  if(value==null || String(value).trim()==="") throw new Error("Valor ausente");
+  let dec;
+  if(typeof value==="number"){ dec=value; }
+  else{
+    let s=String(value).trim().replace(/R\$/g,"").replace(/\s/g,"");
+    if(s.includes(",")&&s.includes(".")) s=s.replace(/\./g,"").replace(",",".");
+    else if(s.includes(",")) s=s.replace(",",".");
+    dec=parseFloat(s);
+    if(isNaN(dec)) throw new Error("Valor monetário inválido: "+value);
+  }
+  dec = Math.round(dec*100)/100;
+  if(forceSign!==undefined && forceSign!==null) dec = Math.abs(dec)*(forceSign>=0?1:-1);
+  return dec;
+}
+
+function businessDaysBetween(a,b){
+  let d1=new Date(a+"T00:00:00"), d2=new Date(b+"T00:00:00");
+  if(d1>d2){ const t=d1; d1=d2; d2=t; }
+  let days=0, cur=new Date(d1);
+  while(cur<d2){ cur.setDate(cur.getDate()+1); const wd=cur.getDay(); if(wd!==0&&wd!==6) days++; }
+  return days;
+}
+
+/* ------------------------------- parser OFX -------------------------------- */
+function ofxTag(block, tag){
+  const m = block.match(new RegExp("<"+tag+">\\s*([^<\\r\\n]*)","i"));
+  return m ? (m[1].trim()||null) : null;
+}
+function parseOFX(content){
+  const txns=[];
+  const re=/<STMTTRN>([\s\S]*?)<\/STMTTRN>/gi; let mt;
+  while((mt=re.exec(content))!==null){
+    const b=mt[1];
+    const dt=ofxTag(b,"DTPOSTED"), amt=ofxTag(b,"TRNAMT");
+    if(dt==null) throw new Error("STMTTRN sem DTPOSTED");
+    if(amt==null) throw new Error("STMTTRN sem TRNAMT");
+    const memo=ofxTag(b,"MEMO")||ofxTag(b,"NAME")||ofxTag(b,"PAYEE")||"";
+    txns.push({
+      fitid: ofxTag(b,"FITID")||"", date: parseDateToIso(dt), amount: normalizeAmount(amt),
+      memo: normalizeText(memo), memo_raw: memo, trn_type:(ofxTag(b,"TRNTYPE")||"").toUpperCase()
+    });
+  }
+  txns.sort((a,b)=> a.date<b.date?-1 : a.date>b.date?1 : (a.fitid<b.fitid?-1:1));
+
+  // periodo
+  let period_start=null, period_end=null;
+  const tl=content.match(/<BANKTRANLIST>([\s\S]*?)<\/BANKTRANLIST>/i);
+  if(tl){
+    const header=tl[1].split(/<STMTTRN>/i)[0];
+    const ds=ofxTag(header,"DTSTART"), de=ofxTag(header,"DTEND");
+    if(ds) period_start=parseDateToIso(ds);
+    if(de) period_end=parseDateToIso(de);
+  }
+  // ledgerbal (ancora)
+  const lb=content.match(/<LEDGERBAL>([\s\S]*?)<\/LEDGERBAL>/i);
+  if(!lb) throw new Error("Arquivo OFX sem <LEDGERBAL> — saldo final é obrigatório como âncora.");
+  const balamt=ofxTag(lb[1],"BALAMT"), dtasof=ofxTag(lb[1],"DTASOF");
+  if(balamt==null) throw new Error("<LEDGERBAL> sem <BALAMT>");
+  const closing=normalizeAmount(balamt);
+  const opening=Math.round((closing - txns.reduce((s,t)=>s+t.amount,0))*100)/100;
+
+  const acct=content.match(/<(?:BANKACCTFROM|CCACCTFROM)>([\s\S]*?)<\/(?:BANKACCTFROM|CCACCTFROM)>/i);
+  return {
+    bank_id: acct?ofxTag(acct[1],"BANKID")||"":"", account_id: acct?ofxTag(acct[1],"ACCTID")||"":"",
+    currency: ofxTag(content,"CURDEF")||"BRL", period_start, period_end,
+    closing_balance: closing, closing_balance_date: dtasof?parseDateToIso(dtasof):null,
+    opening_balance: opening, transactions: txns
+  };
+}
+
+/* ------------------------------- parser CSV/ERP ---------------------------- */
+function detectSep(line){
+  const counts={ ";":(line.split(";").length), ",":(line.split(",").length), "\t":(line.split("\t").length) };
+  return Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+}
+function parseCSV(text){
+  text = text.replace(/^﻿/,"");                 // remove BOM
+  const lines = text.split(/\r\n|\n|\r/).filter(l=>l.length>0);
+  if(!lines.length) return {headers:[], rows:[]};
+  const sep = detectSep(lines[0]);
+  const parseLine=(line)=>{
+    const out=[]; let cur="", q=false;
+    for(let i=0;i<line.length;i++){
+      const c=line[i];
+      if(q){ if(c==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+      else{ if(c==='"') q=true; else if(c===sep){ out.push(cur); cur=""; } else cur+=c; }
+    }
+    out.push(cur);
+    return out.map(s=>s.trim());
+  };
+  const headers=parseLine(lines[0]);
+  const rows=lines.slice(1).map(parseLine).filter(r=>r.some(c=>c!==""));
+  return {headers, rows};
+}
+
+const ERP_CANDIDATES={
+  date:["DATA PAGAMENTO","DATA RECEBIMENTO","DATA COMPENSACAO","DATA BAIXA","DATA LIQUIDACAO","DATA VENCIMENTO","DATA EMISSAO","DATA"],
+  amount:["VALOR PAGO","VALOR RECEBIDO","VALOR LIQUIDO","VALOR TITULO","VALOR"],
+  doc_id:["NUMERO DO DOCUMENTO","NUMERO DOCUMENTO","NUMERO DO TITULO","NUMERO TITULO","DOCUMENTO","TITULO","NSU","ID"],
+  description:["HISTORICO","DESCRICAO","OBSERVACAO","OBSERVACOES"],
+  party:["FORNECEDOR","CLIENTE","FAVORECIDO","SACADO","PAGADOR","RAZAO SOCIAL","NOME"],
+  document_ref:["CNPJ CPF","CPF CNPJ","CNPJ CPF","CNPJ","CPF"]
+};
+function findCol(normHeaders, candidates){
+  for(const c of candidates){ if(normHeaders[c]!==undefined) return normHeaders[c]; }
+  for(const c of candidates){ for(const nh in normHeaders){ if(nh.includes(c)) return normHeaders[nh]; } }
+  return null;
+}
+function parseERP(text, kind, sourceName){
+  const {headers, rows}=parseCSV(text);
+  const normHeaders={}; headers.forEach((h,i)=>{ normHeaders[normalizeText(h)]=i; });
+  const resolved={};
+  for(const f in ERP_CANDIDATES) resolved[f]=findCol(normHeaders, ERP_CANDIDATES[f]);
+  const missing=["date","amount"].filter(f=>resolved[f]===null);
+  if(missing.length) throw new Error(`Colunas obrigatórias não encontradas em ${sourceName}: ${missing}. Cabeçalhos: ${headers.join(", ")}`);
+
+  const forceSign = kind==="PAGAR" ? -1 : 1;
+  const entries=[];
+  rows.forEach((row, idx)=>{
+    const get=(f)=> resolved[f]!==null && resolved[f]!==undefined ? (row[resolved[f]]??"") : "";
+    const dateRaw=get("date"), amtRaw=get("amount");
+    const dp=String(dateRaw).trim()!=="", ap=String(amtRaw).trim()!=="";
+    if(!dp && !ap) return;
+    if(dp!==ap) throw new Error(`Linha ${idx+2} de ${sourceName}: data e valor inconsistentes.`);
+    const descRaw=String(get("description")||""), partyRaw=String(get("party")||"");
+    entries.push({
+      doc_id:String(get("doc_id")||"").trim(), date:parseDateToIso(dateRaw),
+      amount:normalizeAmount(amtRaw, forceSign),
+      description:normalizeText(descRaw), description_raw:descRaw,
+      party:normalizeText(partyRaw), party_raw:partyRaw,
+      document_ref:onlyDigits(get("document_ref")), kind, source_file:sourceName
+    });
+  });
+  return entries;
+}
+
+/* ------------------------------- fuzzy (token_set_ratio) ------------------- */
+function levenshtein(a,b){
+  const m=a.length, n=b.length;
+  if(!m) return n; if(!n) return m;
+  const dp=new Array(n+1); for(let j=0;j<=n;j++) dp[j]=j;
+  for(let i=1;i<=m;i++){
+    let prev=dp[0]; dp[0]=i;
+    for(let j=1;j<=n;j++){
+      const tmp=dp[j];
+      dp[j]=Math.min(dp[j]+1, dp[j-1]+1, prev+(a[i-1]===b[j-1]?0:1));
+      prev=tmp;
+    }
+  }
+  return dp[n];
+}
+function ratio(a,b){
+  if(!a.length && !b.length) return 100;
+  return 100*(1 - levenshtein(a,b)/Math.max(a.length,b.length));
+}
+function tokenSetRatio(a,b){
+  const ta=[...new Set(a.split(" ").filter(Boolean))];
+  const tb=[...new Set(b.split(" ").filter(Boolean))];
+  const setB=new Set(tb);
+  const inter=ta.filter(x=>setB.has(x)).sort();
+  const setA=new Set(ta);
+  const diffA=ta.filter(x=>!setB.has(x)).sort();
+  const diffB=tb.filter(x=>!setA.has(x)).sort();
+  const s1=inter.join(" ").trim();
+  const s2=inter.concat(diffA).join(" ").trim();
+  const s3=inter.concat(diffB).join(" ").trim();
+  return Math.max(ratio(s1,s2), ratio(s1,s3), ratio(s2,s3));
+}
+
+/* ------------------------------- matching engine --------------------------- */
+const CFG={ t2Auto:3, t2Max:5, t3Tol:0.05, t3Sim:80, t4MaxDays:5, t4MaxSize:6, t4MaxCand:20 };
+
+function referenceMatch(bank, erp){
+  const bankDigits = onlyDigits(bank.memo_raw) || onlyDigits(bank.fitid);
+  if(erp.document_ref && bankDigits && bankDigits.includes(erp.document_ref)) return erp.document_ref;
+  if(erp.doc_id){
+    const dd=onlyDigits(erp.doc_id);
+    if(dd && bankDigits && bankDigits.includes(dd)) return erp.doc_id;
+    const dn=normalizeText(erp.doc_id);
+    if(dn && bank.memo.includes(dn)) return erp.doc_id;
+  }
+  return null;
+}
+function textSim(bank, erp){
+  const cands=[erp.party, erp.description].filter(Boolean);
+  if(!cands.length || !bank.memo) return 0;
+  return Math.max(...cands.map(c=>tokenSetRatio(bank.memo, c)));
+}
+function combinations(arr, k){
+  const res=[];
+  (function rec(start, combo){
+    if(combo.length===k){ res.push(combo.slice()); return; }
+    for(let i=start;i<arr.length;i++){ combo.push(arr[i]); rec(i+1, combo); combo.pop(); }
+  })(0,[]);
+  return res;
+}
+
+function runMatchingEngine(bankList, erpList){
+  const matches=[];
+  let bankPool=bankList.slice(), erpPool=erpList.slice();
+  const usedErp=new Set(), usedBank=new Set();
+  const sortBank=(a)=>a.slice().sort((x,y)=> x.date<y.date?-1:x.date>y.date?1:(x.fitid<y.fitid?-1:1));
+  const sortErp=(a)=>a.slice().sort((x,y)=> x.date<y.date?-1:x.date>y.date?1:(x.doc_id<y.doc_id?-1:1));
+
+  // Tier 1
+  sortBank(bankPool).forEach(bank=>{
+    for(const erp of sortErp(erpPool)){
+      if(usedErp.has(erp)) continue;
+      if(erp.date!==bank.date || toCents(erp.amount)!==toCents(bank.amount)) continue;
+      const ref=referenceMatch(bank,erp); if(ref===null) continue;
+      matches.push({tier:1, rule_name:"Exact Match", status:"AUTO", bank:[bank], erp:[erp], confidence:1.0, delta_value:0, delta_days:0,
+        reason:`Valor e data idênticos; referência '${ref}' localizada no memo do banco.`});
+      usedBank.add(bank); usedErp.add(erp); break;
+    }
+  });
+  bankPool=bankPool.filter(b=>!usedBank.has(b)); erpPool=erpPool.filter(e=>!usedErp.has(e));
+
+  // Tier 2
+  sortBank(bankPool).forEach(bank=>{
+    let best=null, bestDelta=null;
+    for(const erp of sortErp(erpPool)){
+      if(usedErp.has(erp) || toCents(erp.amount)!==toCents(bank.amount)) continue;
+      const delta=businessDaysBetween(bank.date, erp.date);
+      if(delta>CFG.t2Max) continue;
+      if(bestDelta===null || delta<bestDelta){ best=erp; bestDelta=delta; }
+    }
+    if(best){
+      const status = bestDelta<=CFG.t2Auto ? "AUTO":"SUGGESTED";
+      matches.push({tier:2, rule_name:"Temporal Match", status, bank:[bank], erp:[best],
+        confidence: status==="AUTO"?0.95:0.85, delta_value:0, delta_days:bestDelta,
+        reason:`Valor idêntico; datas ${bank.date} (banco) e ${best.date} (ERP) distam ${bestDelta} dia(s) útil(eis).`});
+      usedBank.add(bank); usedErp.add(best);
+    }
+  });
+  bankPool=bankPool.filter(b=>!usedBank.has(b)); erpPool=erpPool.filter(e=>!usedErp.has(e));
+
+  // Tier 3
+  const tol=toCents(CFG.t3Tol);
+  sortBank(bankPool).forEach(bank=>{
+    let best=null, bestSim=-1, bestDV=0;
+    for(const erp of sortErp(erpPool)){
+      if(usedErp.has(erp)) continue;
+      if((erp.amount>0)!==(bank.amount>0)) continue;
+      const dc=Math.abs(toCents(erp.amount)-toCents(bank.amount));
+      if(dc>tol) continue;
+      const sim=textSim(bank,erp);
+      if(sim<CFG.t3Sim) continue;
+      if(sim>bestSim){ best=erp; bestSim=sim; bestDV=dc/100; }
+    }
+    if(best){
+      matches.push({tier:3, rule_name:"Fuzzy Reference Match", status:"SUGGESTED", bank:[bank], erp:[best],
+        confidence: Math.round(Math.min(bestSim,99)/100*100)/100, delta_value:Math.round(bestDV*100)/100,
+        delta_days:businessDaysBetween(bank.date,best.date),
+        reason:`Similaridade textual ${Math.round(bestSim)}% entre memo do banco e '${best.party||best.description}'; diferença de valor R$ ${bestDV.toFixed(2)}.`});
+      usedBank.add(bank); usedErp.add(best);
+    }
+  });
+  bankPool=bankPool.filter(b=>!usedBank.has(b)); erpPool=erpPool.filter(e=>!usedErp.has(e));
+
+  // Tier 4 (subset sum)
+  sortBank(bankPool).forEach(bank=>{
+    const cands=sortErp(erpPool).filter(erp=> !usedErp.has(erp)
+      && (erp.amount>0)===(bank.amount>0)
+      && businessDaysBetween(bank.date, erp.date)<=CFG.t4MaxDays);
+    if(cands.length<2 || cands.length>CFG.t4MaxCand) return;
+    const target=toCents(bank.amount);
+    const maxSize=Math.min(cands.length, CFG.t4MaxSize);
+    let found=null;
+    for(let size=2; size<=maxSize && !found; size++){
+      for(const combo of combinations(cands, size)){
+        if(combo.reduce((s,e)=>s+toCents(e.amount),0)===target){ found=combo; break; }
+      }
+    }
+    if(found){
+      const docs=found.map(e=>e.doc_id||"?").join(", ");
+      matches.push({tier:4, rule_name:"Combinatorial Match", status:"SUGGESTED", bank:[bank], erp:found,
+        confidence:0.75, delta_value:0, delta_days:Math.max(...found.map(e=>businessDaysBetween(bank.date,e.date))),
+        reason:`Soma de ${found.length} título(s) do ERP (${docs}) bate com o lote do banco.`});
+      usedBank.add(bank); found.forEach(e=>usedErp.add(e));
+    }
+  });
+  bankPool=bankPool.filter(b=>!usedBank.has(b)); erpPool=erpPool.filter(e=>!usedErp.has(e));
+
+  return {matches, unmatched_bank:bankPool, unmatched_erp:erpPool};
+}
+
+/* ==========================================================================
+   SESSÃO (estado + ações) — espelha reconciliation/session.py
+   ========================================================================== */
+const SETTLED=["AUTO","CONFIRMED","MANUAL"];
+const S={ statement:null, bankById:{}, erpById:{}, matches:[], fees:[], audit:[], matchSeq:0, feeSeq:0 };
+
+function audit(user, action, match_type, bankIds, erpIds, amount, detail){
+  S.audit.push({
+    timestamp:new Date().toISOString().slice(0,19).replace("T"," "),
+    user:user||"sistema", action, match_type,
+    bank_fitids:(bankIds||[]).map(b=>S.bankById[b].fitid),
+    erp_doc_ids:(erpIds||[]).map(e=>S.erpById[e].doc_id),
+    amount:Math.round((amount||0)*100)/100, detail:detail||""
+  });
+}
+function idOf(map, obj){ for(const k in map){ if(map[k]===obj) return k; } return null; }
+function usedBankIds(){ const s=new Set(); S.matches.forEach(m=>m.bank_ids.forEach(b=>s.add(b))); S.fees.forEach(f=>s.add(f.bank_id)); return s; }
+function usedErpIds(){ const s=new Set(); S.matches.forEach(m=>m.erp_ids.forEach(e=>s.add(e))); return s; }
+function pendingBank(){ const u=usedBankIds(); return Object.keys(S.bankById).filter(b=>!u.has(b)); }
+function pendingErp(){ const u=usedErpIds(); return Object.keys(S.erpById).filter(e=>!u.has(e)); }
+
+function loadAndRun(ofxText, pagarText, pagarName, receberText, receberName, user){
+  S.statement=parseOFX(ofxText);
+  S.bankById={}; S.statement.transactions.forEach((t,i)=> S.bankById["B"+i]=t);
+  S.erpById={}; let n=0;
+  if(pagarText!=null){ parseERP(pagarText,"PAGAR",pagarName).forEach(e=>{ S.erpById["E"+(n++)]=e; }); }
+  if(receberText!=null){ parseERP(receberText,"RECEBER",receberName).forEach(e=>{ S.erpById["E"+(n++)]=e; }); }
+  S.matches=[]; S.fees=[]; S.audit=[]; S.matchSeq=0; S.feeSeq=0;
+
+  const bankList=Object.values(S.bankById), erpList=Object.values(S.erpById);
+  const res=runMatchingEngine(bankList, erpList);
+  res.matches.forEach(m=>{
+    const bank_ids=m.bank.map(t=>idOf(S.bankById,t)), erp_ids=m.erp.map(e=>idOf(S.erpById,e));
+    S.matchSeq++;
+    S.matches.push({id:"M"+S.matchSeq, tier:m.tier, rule_name:m.rule_name, status:m.status,
+      bank_ids, erp_ids, confidence:m.confidence, delta_value:m.delta_value, delta_days:m.delta_days, reason:m.reason, user:""});
+    if(m.status==="AUTO")
+      audit(user,"AUTO_MATCH",`Tier ${m.tier} - ${m.rule_name}`, bank_ids, erp_ids, bank_ids.reduce((s,b)=>s+S.bankById[b].amount,0), m.reason);
+  });
+}
+
+function confirmMatch(id, user){
+  const r=S.matches.find(m=>m.id===id); if(!r) throw new Error("Match inexistente");
+  if(r.status!=="SUGGESTED") throw new Error("Match não está em sugestão");
+  r.status="CONFIRMED"; r.user=user;
+  audit(user,"CONFIRM_MATCH",`Tier ${r.tier} - ${r.rule_name} (confirmado)`, r.bank_ids, r.erp_ids, r.bank_ids.reduce((s,b)=>s+S.bankById[b].amount,0), r.reason);
+}
+function rejectMatch(id, user){
+  const r=S.matches.find(m=>m.id===id); if(!r) throw new Error("Match inexistente");
+  if(r.status!=="SUGGESTED") throw new Error("Só sugestões podem ser rejeitadas");
+  S.matches=S.matches.filter(m=>m.id!==id);
+  audit(user,"REJECT_MATCH",`Tier ${r.tier} - ${r.rule_name} (rejeitado)`, r.bank_ids, r.erp_ids, r.bank_ids.reduce((s,b)=>s+S.bankById[b].amount,0), "Sugestão rejeitada pelo operador");
+}
+function manualMatch(bankIds, erpIds, user){
+  if(!bankIds.length || !erpIds.length) throw new Error("Selecione ao menos 1 do banco e 1 do ERP");
+  const freeB=new Set(pendingBank()), freeE=new Set(pendingErp());
+  bankIds.forEach(b=>{ if(!S.bankById[b]) throw new Error("Banco inexistente "+b); if(!freeB.has(b)) throw new Error(`Lançamento ${b} já conciliado/baixado`); });
+  erpIds.forEach(e=>{ if(!S.erpById[e]) throw new Error("ERP inexistente "+e); if(!freeE.has(e)) throw new Error(`Título ${e} já conciliado`); });
+  const bt=bankIds.reduce((s,b)=>s+S.bankById[b].amount,0), et=erpIds.reduce((s,e)=>s+S.erpById[e].amount,0);
+  const dv=Math.round(Math.abs(toCents(bt)-toCents(et)))/100;
+  S.matchSeq++;
+  S.matches.push({id:"M"+S.matchSeq, tier:null, rule_name:"Manual", status:"MANUAL", bank_ids:bankIds.slice(), erp_ids:erpIds.slice(),
+    confidence:1.0, delta_value:dv, delta_days:0, reason:`Conciliação manual por ${user}`+(dv?`; diferença de valor R$ ${dv.toFixed(2)}`:""), user});
+  audit(user,"MANUAL_MATCH","Manual", bankIds, erpIds, bt, `Conciliação manual por ${user}`);
+}
+function writeOffFee(bankId, category, user, detail){
+  if(!S.bankById[bankId]) throw new Error("Banco inexistente");
+  if(!new Set(pendingBank()).has(bankId)) throw new Error("Lançamento já conciliado/baixado");
+  if(!category.trim()) throw new Error("Categoria é obrigatória");
+  S.feeSeq++;
+  S.fees.push({id:"F"+S.feeSeq, bank_id:bankId, category:category.trim(), user, detail:detail||""});
+  audit(user,"BANK_FEE","Tarifa Bancária",[bankId],[],S.bankById[bankId].amount, `Categoria: ${category}`+(detail?` - ${detail}`:""));
+}
+function undoFee(feeId, user){
+  const f=S.fees.find(x=>x.id===feeId); if(!f) throw new Error("Tarifa inexistente");
+  S.fees=S.fees.filter(x=>x.id!==feeId);
+  audit(user,"UNDO","Tarifa Bancária (desfeita)",[f.bank_id],[],S.bankById[f.bank_id].amount, `Baixa desfeita (${f.category})`);
+}
+function summary(){
+  const tb=Object.keys(S.bankById).length, te=Object.keys(S.erpById).length;
+  const settled=S.matches.filter(m=>SETTLED.includes(m.status)), auto=S.matches.filter(m=>m.status==="AUTO");
+  const autoBank=auto.reduce((s,m)=>s+m.bank_ids.length,0);
+  const settledBank=settled.reduce((s,m)=>s+m.bank_ids.length,0)+S.fees.length;
+  const pb=pendingBank(), pe=pendingErp();
+  const pbv=Math.round(pb.reduce((s,b)=>s+S.bankById[b].amount,0)*100)/100;
+  const pev=Math.round(pe.reduce((s,e)=>s+S.erpById[e].amount,0)*100)/100;
+  const o={ total_bank_transactions:tb, total_erp_entries:te, auto_reconciled_count:autoBank,
+    settled_bank_count:settledBank, pct_auto_reconciled: tb?Math.round(1000*autoBank/tb)/10:0,
+    pct_settled: tb?Math.round(1000*settledBank/tb)/10:0,
+    suggestions_count:S.matches.filter(m=>m.status==="SUGGESTED").length,
+    pending_bank_count:pb.length, pending_erp_count:pe.length, pending_bank_value:pbv, pending_erp_value:pev,
+    bank_fees_count:S.fees.length };
+  if(S.statement){ o.opening_balance=S.statement.opening_balance; o.closing_balance=S.statement.closing_balance;
+    o.closing_balance_date=S.statement.closing_balance_date; o.currency=S.statement.currency; }
+  return o;
+}
+
+/* --------------------------- persistência localStorage --------------------- */
+const LS_KEY="concil_state_v1";
+function saveLS(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+function loadLS(){
+  try{
+    const raw=localStorage.getItem(LS_KEY); if(!raw) return false;
+    const d=JSON.parse(raw); if(!d || !d.statement) return false;
+    Object.assign(S, d); return true;
+  }catch(e){ return false; }
+}
+function clearLS(){ try{ localStorage.removeItem(LS_KEY); }catch(e){} }
+
+/* --------------------------- exportação CSV -------------------------------- */
+function buildReportRows(){
+  const rows=[]; const feeBank=new Set(S.fees.map(f=>f.bank_id));
+  S.matches.forEach(m=>{
+    const banks=m.bank_ids.map(b=>S.bankById[b]), erps=m.erp_ids.map(e=>S.erpById[e]);
+    const bv=Math.round(banks.reduce((s,t)=>s+t.amount,0)*100)/100, ev=Math.round(erps.reduce((s,e)=>s+e.amount,0)*100)/100;
+    const st=m.status==="SUGGESTED"?"Sugestao Pendente":m.status==="AUTO"?"Conciliado Automatico":"Conciliado Manual";
+    const pb=banks[0];
+    rows.push({Status:st, Origem:"Banco x ERP", Data:pb?pb.date:(erps[0]?erps[0].date:""),
+      Documento:banks.map(t=>t.fitid).join(", ")||erps.map(e=>e.doc_id).join(", "),
+      Descricao:pb?pb.memo_raw:"", Contraparte:erps.map(e=>e.party_raw||e.description_raw||e.doc_id).join(" + "),
+      "Valor Banco":bv, "Valor ERP":ev, Regra:m.tier?`Tier ${m.tier} - ${m.rule_name}`:m.rule_name,
+      Confianca:Math.round(m.confidence*100)+"%", "Diferenca Valor":m.delta_value, Usuario:m.user, Observacao:m.reason});
+  });
+  S.fees.forEach(f=>{ const t=S.bankById[f.bank_id];
+    rows.push({Status:"Tarifa Bancaria", Origem:"Banco", Data:t.date, Documento:t.fitid, Descricao:t.memo_raw,
+      Contraparte:f.category, "Valor Banco":t.amount, "Valor ERP":"", Regra:"Baixa direta", Confianca:"",
+      "Diferenca Valor":"", Usuario:f.user, Observacao:f.detail}); });
+  pendingBank().forEach(b=>{ if(feeBank.has(b)) return; const t=S.bankById[b];
+    rows.push({Status:"Pendente Banco", Origem:"Banco", Data:t.date, Documento:t.fitid, Descricao:t.memo_raw,
+      Contraparte:"", "Valor Banco":t.amount, "Valor ERP":"", Regra:"", Confianca:"", "Diferenca Valor":"", Usuario:"", Observacao:""}); });
+  pendingErp().forEach(e=>{ const x=S.erpById[e];
+    rows.push({Status:"Pendente ERP", Origem:`ERP (${x.kind})`, Data:x.date, Documento:x.doc_id, Descricao:x.description_raw,
+      Contraparte:x.party_raw, "Valor Banco":"", "Valor ERP":x.amount, Regra:"", Confianca:"", "Diferenca Valor":"", Usuario:"", Observacao:""}); });
+  return rows;
+}
+function exportCSV(){
+  const cols=["Status","Origem","Data","Documento","Descricao","Contraparte","Valor Banco","Valor ERP","Regra","Confianca","Diferenca Valor","Usuario","Observacao"];
+  const rows=buildReportRows();
+  const esc=(v)=>{ v=v==null?"":String(v); return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  let csv=cols.join(";")+"\n";
+  rows.forEach(r=> csv+=cols.map(c=>esc(r[c])).join(";")+"\n");
+  const blob=new Blob(["﻿"+csv], {type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.href=url; a.download="conciliacao.csv"; a.click(); URL.revokeObjectURL(url);
+}
+
+/* ==========================================================================
+   UI
+   ========================================================================== */
+const $=(id)=>document.getElementById(id);
+const op=()=>($("operatorName").value.trim()||"operador");
+let selBank=null, selErp=new Set(), feeTargetId=null;
+const files={ofx:null, pagar:null, receber:null};
+
+function fmtMoney(v){ if(v===""||v==null) return "—"; const n=Number(v);
+  return "R$ "+n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtDate(iso){ if(!iso) return ""; const p=String(iso).split("-"); return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:iso; }
+function esc(s){ return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function amtClass(v){ return Number(v)<0?"neg":"pos"; }
+let toastTimer=null;
+function toast(msg, isErr){ const t=$("toast"); t.textContent=msg; t.className=isErr?"err show":"show"; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.className="",3200); }
+function readFile(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsText(f,"utf-8"); }); }
+
+["ofx","pagar","receber"].forEach(kind=>{
+  $(`file-${kind}`).addEventListener("change", (ev)=>{
+    const f=ev.target.files[0]||null; files[kind]=f;
+    const drop=$(`drop-${kind}`);
+    if(f){ drop.classList.add("has-file"); $(`name-${kind}`).textContent=f.name; }
+    else drop.classList.remove("has-file");
+    $("btnConciliar").disabled=!files.ofx;
+  });
+});
+
+$("btnConciliar").addEventListener("click", async ()=>{
+  if(!files.ofx) return;
+  const btn=$("btnConciliar"); btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Conciliando...';
+  $("uploadErr").classList.remove("show");
+  try{
+    const ofxText=await readFile(files.ofx);
+    const pagarText=files.pagar?await readFile(files.pagar):null;
+    const receberText=files.receber?await readFile(files.receber):null;
+    loadAndRun(ofxText, pagarText, files.pagar?files.pagar.name:"", receberText, files.receber?files.receber.name:"", op());
+    saveLS(); showDashboard(); render(); toast("Conciliação automática concluída.");
+  }catch(e){
+    const el=$("uploadErr"); el.textContent="Falha ao processar: "+e.message; el.classList.add("show");
+  }finally{
+    btn.disabled=!files.ofx;
+    btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> Conciliar';
+  }
+});
+
+function showDashboard(){ $("uploadScreen").classList.add("hidden"); $("dashboard").classList.remove("hidden"); }
+function showUpload(){ $("dashboard").classList.add("hidden"); $("uploadScreen").classList.remove("hidden"); }
+
+function render(){
+  renderAnchors(); renderKpis(); renderPending(); renderSuggestions(); renderReconciled(); renderAudit(); renderCounts(); updateMatchBar();
+}
+function renderAnchors(){
+  const s=summary(), strip=$("anchorStrip");
+  if(s.closing_balance===undefined){ strip.innerHTML=""; return; }
+  strip.innerHTML=`
+    <div class="a"><span>Saldo Inicial (derivado)</span><b>${fmtMoney(s.opening_balance)}</b></div>
+    <div class="a"><span>Saldo Final — âncora OFX</span><b>${fmtMoney(s.closing_balance)}</b></div>
+    <div class="a"><span>Data do saldo</span><b>${fmtDate(s.closing_balance_date)}</b></div>
+    <div class="a"><span>Moeda</span><b>${esc(s.currency||"BRL")}</b></div>
+    <div class="lock"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> âncoras inalteráveis</div>`;
+}
+function renderKpis(){
+  const s=summary();
+  const cards=[
+    {label:"Transações (banco)", value:s.total_bank_transactions, sub:`${s.total_erp_entries} títulos no ERP`},
+    {label:"Conciliado automático", value:`${s.pct_auto_reconciled}%`, sub:`${s.auto_reconciled_count} de ${s.total_bank_transactions} lançamentos`, bar:s.pct_auto_reconciled},
+    {label:"Conciliado total", value:`${s.pct_settled}%`, sub:`${s.settled_bank_count} baixados (inc. tarifas)`, bar:s.pct_settled},
+    {label:"Pendente banco", value:fmtMoney(s.pending_bank_value), neg:s.pending_bank_value<0, sub:`${s.pending_bank_count} lançamento(s)`},
+    {label:"Pendente ERP", value:fmtMoney(s.pending_erp_value), neg:s.pending_erp_value<0, sub:`${s.pending_erp_count} título(s)`},
+  ];
+  $("kpiGrid").innerHTML=cards.map(c=>`<div class="kpi-card"><div class="label">${c.label}</div>
+    <div class="value ${c.neg?"neg":""}">${c.value}</div><div class="sub">${c.sub}</div>
+    ${c.bar!==undefined?`<div class="bar"><i style="width:${Math.min(c.bar,100)}%"></i></div>`:""}</div>`).join("");
+}
+function bankDict(b){ return S.bankById[b]; }
+function erpDict(e){ return S.erpById[e]; }
+function renderPending(){
+  const bf=($("searchBank").value||"").toLowerCase(), ef=($("searchErp").value||"").toLowerCase();
+  const pb=pendingBank(), pe=pendingErp();
+  const banks=pb.filter(id=>{ const t=bankDict(id); return !bf||(t.memo||"").toLowerCase().includes(bf)||String(t.amount).includes(bf); });
+  const erps=pe.filter(id=>{ const e=erpDict(id); return !ef||(e.party||"").toLowerCase().includes(ef)||(e.description||"").toLowerCase().includes(ef)||String(e.amount).includes(ef); });
+  $("pendBankCnt").textContent=`${pb.length} pendente(s)`; $("pendErpCnt").textContent=`${pe.length} pendente(s)`;
+  $("pendBankRows").innerHTML= banks.length? banks.map(id=>{ const t=bankDict(id); const sel=selBank===id;
+    return `<div class="row ${sel?"sel":""}" data-bank="${id}"><input type="radio" class="chk" name="bankSel" ${sel?"checked":""}>
+      <div class="main"><div class="desc">${esc(t.memo)||"(sem histórico)"}</div>
+      <div class="meta"><span>${fmtDate(t.date)}</span><span>${esc(t.trn_type||"")}</span><span>FITID ${esc(t.fitid)}</span></div></div>
+      <div class="amt ${amtClass(t.amount)}">${fmtMoney(t.amount)}</div>
+      <button class="btn-warn btn-sm fee-btn" data-fee="${id}" title="Baixar como tarifa/despesa">Tarifa</button></div>`;
+    }).join("") : `<div class="empty">Nenhum lançamento do banco pendente. 🎉</div>`;
+  $("pendErpRows").innerHTML= erps.length? erps.map(id=>{ const e=erpDict(id); const sel=selErp.has(id);
+    return `<div class="row ${sel?"sel":""}" data-erp="${id}"><input type="checkbox" class="chk" ${sel?"checked":""}>
+      <div class="main"><div class="desc">${esc(e.party)||esc(e.description)||"(sem descrição)"}</div>
+      <div class="meta"><span>${fmtDate(e.date)}</span><span>${esc(e.kind)}</span><span>Doc ${esc(e.doc_id)||"—"}</span></div></div>
+      <div class="amt ${amtClass(e.amount)}">${fmtMoney(e.amount)}</div></div>`;
+    }).join("") : `<div class="empty">Nenhum título do ERP pendente.</div>`;
+
+  $("pendBankRows").querySelectorAll(".row[data-bank]").forEach(row=>{
+    row.addEventListener("click",(ev)=>{ if(ev.target.dataset.fee) return; const id=row.dataset.bank; selBank=selBank===id?null:id; renderPending(); updateMatchBar(); });
+  });
+  $("pendBankRows").querySelectorAll("[data-fee]").forEach(btn=> btn.addEventListener("click",(ev)=>{ ev.stopPropagation(); openFeeModal(btn.dataset.fee); }));
+  $("pendErpRows").querySelectorAll(".row[data-erp]").forEach(row=>{
+    row.addEventListener("click",()=>{ const id=row.dataset.erp; if(selErp.has(id)) selErp.delete(id); else selErp.add(id); renderPending(); updateMatchBar(); });
+  });
+}
+function updateMatchBar(){
+  const info=$("matchInfo"), btn=$("btnConfirmMatch");
+  if(!selBank && selErp.size===0){ info.textContent="Selecione 1 lançamento do banco e 1 ou mais títulos do ERP para conciliar."; btn.disabled=true; return; }
+  const bank=selBank?bankDict(selBank):null;
+  const erpSel=[...selErp].map(id=>erpDict(id)).filter(Boolean);
+  const bv=bank?bank.amount:0, ev=erpSel.reduce((a,e)=>a+e.amount,0);
+  const diff=Math.round((bv-ev)*100)/100;
+  let msg=`Banco: <b>${bank?fmtMoney(bv):"—"}</b> · ERP (${erpSel.length}): <b>${fmtMoney(ev)}</b>`;
+  if(bank&&erpSel.length) msg+= diff===0?` · <b style="color:var(--green)">valores batem</b>`:` · <span class="warn">diferença ${fmtMoney(diff)}</span>`;
+  info.innerHTML=msg; btn.disabled=!(selBank&&selErp.size>0);
+}
+$("btnClearSel").addEventListener("click",()=>{ selBank=null; selErp.clear(); renderPending(); updateMatchBar(); });
+$("btnConfirmMatch").addEventListener("click",()=>{
+  if(!selBank||selErp.size===0) return;
+  try{ manualMatch([selBank],[...selErp],op()); selBank=null; selErp.clear(); saveLS(); render(); toast("Conciliação manual registrada."); }
+  catch(e){ toast(e.message,true); }
+});
+
+function tierBadge(tier,rule){ const cls={1:"b-tier1",2:"b-tier2",3:"b-tier3",4:"b-tier4"}[tier]||"b-conf"; return `<span class="badge ${cls}">Tier ${tier} · ${esc(rule)}</span>`; }
+function renderSuggestions(){
+  const sugs=S.matches.filter(m=>m.status==="SUGGESTED");
+  if(!sugs.length){ $("sugList").innerHTML=`<div class="empty">Nenhuma sugestão pendente.<br>As sugestões (Tier 3 e 4) aparecem aqui para confirmar ou rejeitar.</div>`; return; }
+  $("sugList").innerHTML=sugs.map(m=>{
+    const banks=m.bank_ids.map(bankDict), erps=m.erp_ids.map(erpDict);
+    return `<div class="item"><div class="grow">
+      <div class="line1">${tierBadge(m.tier,m.rule_name)}<span class="badge b-conf">${Math.round(m.confidence*100)}%</span></div>
+      <div class="line2"><b>Banco:</b> ${banks.map(b=>esc(b.memo)+" ("+fmtMoney(b.amount)+")").join(", ")} &nbsp;·&nbsp; <b>ERP:</b> ${erps.map(e=>esc(e.party||e.description)+" ("+fmtMoney(e.amount)+")").join(" + ")}</div>
+      <div class="line2" style="margin-top:2px;font-style:italic">${esc(m.reason)}</div></div>
+      <div class="actions"><button class="btn-ok btn-sm" data-confirm="${m.id}">Confirmar</button><button class="btn-gho btn-sm" data-reject="${m.id}">Rejeitar</button></div></div>`;
+  }).join("");
+  $("sugList").querySelectorAll("[data-confirm]").forEach(b=>b.addEventListener("click",()=>act("confirm",b.dataset.confirm)));
+  $("sugList").querySelectorAll("[data-reject]").forEach(b=>b.addEventListener("click",()=>act("reject",b.dataset.reject)));
+}
+function act(action,id){
+  try{ if(action==="confirm") confirmMatch(id,op()); else rejectMatch(id,op()); saveLS(); render(); toast(action==="confirm"?"Sugestão confirmada.":"Sugestão rejeitada."); }
+  catch(e){ toast(e.message,true); }
+}
+function renderReconciled(){
+  const settled=S.matches.filter(m=>SETTLED.includes(m.status)), fees=S.fees;
+  if(!settled.length && !fees.length){ $("concList").innerHTML=`<div class="empty">Nada conciliado ainda.</div>`; return; }
+  let html=settled.map(m=>{
+    const banks=m.bank_ids.map(bankDict), erps=m.erp_ids.map(erpDict);
+    const val=banks.reduce((a,b)=>a+b.amount,0);
+    const rule=m.tier?`Tier ${m.tier} · ${esc(m.rule_name)}`:"Manual";
+    const badge=m.status==="AUTO"?`<span class="badge b-auto">Automático</span>`:`<span class="badge b-manual">Manual</span>`;
+    return `<div class="item"><div class="grow">
+      <div class="line1">${badge}<span style="font-weight:600">${esc(banks.map(b=>b.memo).join(", "))}</span></div>
+      <div class="line2">${rule} &nbsp;·&nbsp; ERP: ${erps.map(e=>esc(e.party||e.description||e.doc_id)).join(" + ")} ${m.user?"· por "+esc(m.user):""}${m.delta_value?` · dif. ${fmtMoney(m.delta_value)}`:""}</div></div>
+      <div class="amt ${amtClass(val)}">${fmtMoney(val)}</div></div>`;
+  }).join("");
+  html+=fees.map(f=>{ const t=bankDict(f.bank_id);
+    return `<div class="item"><div class="grow">
+      <div class="line1"><span class="badge b-fee">Tarifa Bancária</span><span style="font-weight:600">${esc(t.memo)}</span></div>
+      <div class="line2">${esc(f.category)}${f.detail?" · "+esc(f.detail):""} · por ${esc(f.user)}</div></div>
+      <button class="btn-gho btn-sm" data-undofee="${f.id}">Desfazer</button>
+      <div class="amt ${amtClass(t.amount)}">${fmtMoney(t.amount)}</div></div>`;
+  }).join("");
+  $("concList").innerHTML=html;
+  $("concList").querySelectorAll("[data-undofee]").forEach(b=>b.addEventListener("click",()=>{
+    try{ undoFee(b.dataset.undofee,op()); saveLS(); render(); toast("Baixa de tarifa desfeita."); }catch(e){ toast(e.message,true); }
+  }));
+}
+function renderAudit(){
+  if(!S.audit.length){ $("auditBody").innerHTML=`<tr><td colspan="6" style="text-align:center;color:#93A2B8;padding:30px">Sem registros ainda.</td></tr>`; return; }
+  $("auditBody").innerHTML=S.audit.map(a=>`<tr><td style="white-space:nowrap">${esc(a.timestamp)}</td><td>${esc(a.user)}</td>
+    <td>${esc(a.action)}</td><td>${esc(a.match_type)}</td>
+    <td class="${amtClass(a.amount)}" style="font-weight:600;font-variant-numeric:tabular-nums">${fmtMoney(a.amount)}</td><td>${esc(a.detail)}</td></tr>`).join("");
+}
+function renderCounts(){
+  const s=summary();
+  $("cnt-pend").textContent=s.pending_bank_count+s.pending_erp_count;
+  $("cnt-sug").textContent=s.suggestions_count;
+  $("cnt-conc").textContent=S.matches.filter(m=>SETTLED.includes(m.status)).length+S.fees.length;
+  $("cnt-audit").textContent=S.audit.length;
+}
+
+document.querySelectorAll("nav.tabs button[data-tab]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll("nav.tabs button[data-tab]").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active"); $(`panel-${btn.dataset.tab}`).classList.add("active");
+  });
+});
+$("searchBank").addEventListener("input",renderPending);
+$("searchErp").addEventListener("input",renderPending);
+
+function openFeeModal(id){ feeTargetId=id; const t=bankDict(id);
+  $("feeTarget").innerHTML=`<b>${esc(t.memo)}</b><br>${fmtDate(t.date)} · ${fmtMoney(t.amount)} · FITID ${esc(t.fitid)}`;
+  $("feeDetail").value=""; $("feeModal").classList.add("show"); }
+function closeFeeModal(){ $("feeModal").classList.remove("show"); feeTargetId=null; }
+$("btnFeeCancel").addEventListener("click",closeFeeModal);
+$("feeModal").addEventListener("click",(e)=>{ if(e.target===$("feeModal")) closeFeeModal(); });
+$("btnFeeConfirm").addEventListener("click",()=>{
+  if(!feeTargetId) return;
+  try{ writeOffFee(feeTargetId,$("feeCategory").value,op(),$("feeDetail").value.trim()); if(selBank===feeTargetId) selBank=null; closeFeeModal(); saveLS(); render(); toast("Despesa bancária baixada."); }
+  catch(e){ toast(e.message,true); }
+});
+
+$("btnExportCsv").addEventListener("click",exportCSV);
+$("btnNewRecon").addEventListener("click",()=>{
+  if(!confirm("Iniciar nova conciliação? Os dados atuais serão descartados.")) return;
+  clearLS(); Object.assign(S,{statement:null,bankById:{},erpById:{},matches:[],fees:[],audit:[],matchSeq:0,feeSeq:0});
+  selBank=null; selErp.clear(); files.ofx=files.pagar=files.receber=null;
+  ["ofx","pagar","receber"].forEach(k=>{ $(`file-${k}`).value=""; $(`drop-${k}`).classList.remove("has-file"); });
+  $("name-ofx").textContent="Clique para selecionar o arquivo .ofx";
+  $("name-pagar").textContent="Saídas — serão tratadas como valores negativos";
+  $("name-receber").textContent="Entradas — serão tratadas como valores positivos";
+  $("btnConciliar").disabled=true; showUpload();
+});
+
+/* restaura sessão salva no navegador (igual ao DRE) */
+if(loadLS()){ showDashboard(); render(); }
+</script>
+</body>
+</html>

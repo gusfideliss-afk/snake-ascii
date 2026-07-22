@@ -46,6 +46,16 @@ sample_data/               # arquivos de exemplo usados nos testes
 pip install -r requirements.txt
 ```
 
+## Modo rápido de teste — abrir o HTML direto (sem servidor)
+
+Para testar sem instalar nada, dê **duplo-clique em `conciliacao.html`**. É um
+arquivo único e autossuficiente que roda 100% no navegador (parsing, motor
+Tier 1-4, ações manuais, baixa de tarifa e exportação CSV) e guarda a sessão
+no `localStorage` — igual ao Gerador de DRE.
+
+- Suporta **OFX** e **CSV**. Para importar **.XLSX**, use a versão FastAPI abaixo.
+- Exporta em **CSV** (a versão FastAPI também gera Excel com abas).
+
 ## Interface web (FastAPI + HTML/CSS/JS)
 
 ```bash
