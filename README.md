@@ -9,19 +9,30 @@ de Contas a Pagar e Contas a Receber exportados do ERP.
 reconciliation/
 ├── __init__.py
 ├── models.py             # BankTransaction, OFXStatement, ERPEntry, MatchResult, MatchingResult
-├── normalization.py      # normalização de texto, data e valores monetários
+├── normalization.py      # normalização de texto, data e valores; to_cents, business_days_between
+├── audit.py              # log auditável append-only (quem, quando, tipo de match)
+├── session.py            # ReconciliationSession: orquestra ingestão + engine + ações manuais
 ├── parsers/
-│   ├── __init__.py
 │   ├── ofx_parser.py     # parser de extrato OFX (SGML/XML)
 │   └── erp_parser.py     # parser de planilhas de ERP (CSV/XLSX)
-└── matching/
-    ├── __init__.py
-    └── engine.py          # motor de matching em 4 camadas (Tier 1 a 4)
+├── matching/
+│   └── engine.py         # motor de matching em 4 camadas (Tier 1 a 4)
+├── export/
+│   └── report.py         # relatório consolidado (Excel/CSV) + trilha de auditoria
+└── api/
+    ├── app.py            # backend FastAPI
+    └── static/           # frontend HTML/CSS/JS (estilo Consulting Now)
+        ├── index.html
+        ├── styles.css
+        └── app.js
 
 tests/
 ├── test_ofx_parser.py
 ├── test_erp_parser.py
-└── test_matching_engine.py
+├── test_matching_engine.py
+├── test_session.py
+├── test_export.py
+└── test_api.py
 
 sample_data/               # arquivos de exemplo usados nos testes
 ├── extrato_exemplo.ofx
@@ -29,16 +40,33 @@ sample_data/               # arquivos de exemplo usados nos testes
 └── contas_receber_exemplo.csv
 ```
 
-Ainda a implementar (próximas etapas do plano):
-
-- `reconciliation/export/` — geração do relatório final conciliado (Excel/CSV) e log de auditoria.
-- Interface Streamlit de upload e conciliação manual por exceção.
-
 ## Instalação
 
 ```bash
 pip install -r requirements.txt
 ```
+
+## Interface web (FastAPI + HTML/CSS/JS)
+
+```bash
+python -m uvicorn reconciliation.api.app:app --reload
+```
+
+Abra <http://127.0.0.1:8000> no navegador. A tela inicial pede os 3 arquivos
+(OFX obrigatório; Contas a Pagar e a Receber opcionais). Ao clicar em
+**Conciliar**, o motor roda automaticamente e o dashboard mostra:
+
+- **Faixa de âncoras**: saldo inicial (derivado) e saldo final do OFX (inalterável).
+- **KPIs**: total de transações, % conciliado automático/total, valor pendente banco vs ERP.
+- **Pendências (split-screen)**: extrato do banco à esquerda, títulos do ERP à direita.
+  Selecione 1 do banco + N do ERP e clique em **Confirmar Match** para conciliar
+  manualmente; ou **Tarifa** numa linha do banco para baixá-la como despesa.
+- **Sugestões**: Tier 3/4 aguardando **Confirmar** ou **Rejeitar**.
+- **Conciliados** e **Auditoria** (trilha de quem/quando/tipo).
+- **Exportar Excel/CSV**: relatório consolidado com status por linha.
+
+> O estado fica em memória no processo do servidor (ferramenta local de uso
+> individual) — reiniciar o servidor limpa a sessão.
 
 ## Rodando os testes
 

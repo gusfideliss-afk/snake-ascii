@@ -9,6 +9,7 @@ gerar dados inconsistentes.
 """
 from __future__ import annotations
 
+from io import BytesIO, StringIO
 from pathlib import Path
 from typing import IO, Dict, List, Optional, Union
 
@@ -60,19 +61,25 @@ def _find_column(normalized_headers: Dict[str, str], candidates: List[str]) -> O
     return None
 
 
+def _source_to_bytes(source: Union[str, Path, bytes, IO]) -> bytes:
+    if isinstance(source, bytes):
+        return source
+    if hasattr(source, "read"):
+        raw = source.read()
+        return raw.encode("utf-8") if isinstance(raw, str) else raw
+    return Path(source).read_bytes()
+
+
 def _read_dataframe(source: Union[str, Path, bytes, IO], filename_hint: str = "") -> pd.DataFrame:
     name = filename_hint or (str(source) if isinstance(source, (str, Path)) else "")
     suffix = Path(name).suffix.lower()
 
     if suffix in (".xlsx", ".xls"):
-        return pd.read_excel(source)
+        # BytesIO garante suporte a bytes/streams alem de caminhos de arquivo.
+        return pd.read_excel(BytesIO(_source_to_bytes(source)))
 
     if suffix == ".csv" or not suffix:
-        if hasattr(source, "read"):
-            raw = source.read()
-            raw_bytes = raw.encode("utf-8") if isinstance(raw, str) else raw
-        else:
-            raw_bytes = Path(source).read_bytes()
+        raw_bytes = _source_to_bytes(source)
         for encoding in ("utf-8-sig", "cp1252", "latin-1"):
             try:
                 text = raw_bytes.decode(encoding)
@@ -81,9 +88,7 @@ def _read_dataframe(source: Union[str, Path, bytes, IO], filename_hint: str = ""
                 continue
         else:
             text = raw_bytes.decode("utf-8", errors="replace")
-        import io
-
-        return pd.read_csv(io.StringIO(text), sep=None, engine="python")
+        return pd.read_csv(StringIO(text), sep=None, engine="python")
 
     raise ValueError(f"Extensao de arquivo nao suportada: {suffix!r}")
 
