@@ -50,11 +50,13 @@ pip install -r requirements.txt
 
 Para testar sem instalar nada, dê **duplo-clique em `conciliacao.html`**. É um
 arquivo único e autossuficiente que roda 100% no navegador (parsing, motor
-Tier 1-4, ações manuais, baixa de tarifa e exportação CSV) e guarda a sessão
+Tier 1-4, ações manuais, baixa de tarifa e exportação) e guarda a sessão
 no `localStorage` — igual ao Gerador de DRE.
 
-- Suporta **OFX** e **CSV**. Para importar **.XLSX**, use a versão FastAPI abaixo.
-- Exporta em **CSV** (a versão FastAPI também gera Excel com abas).
+- Importa **OFX**, **CSV** e **XLSX**.
+- Exporta **CSV** e **Excel** (workbook com abas Conciliação / Resumo / Auditoria).
+- Não precisa de rede: a biblioteca de planilhas (SheetJS/xlsx 0.18.5, Apache-2.0)
+  está embutida no próprio arquivo, então import/export de Excel funciona offline.
 
 ## Interface web (FastAPI + HTML/CSS/JS)
 
