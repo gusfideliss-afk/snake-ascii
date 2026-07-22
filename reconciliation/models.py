@@ -49,3 +49,31 @@ class ERPEntry:
     document_ref: str  # NSU/CNPJ/CPF/numero do documento, apenas digitos
     kind: ERPKind
     source_file: str
+
+
+MatchStatus = Literal["AUTO", "SUGGESTED"]
+MatchTier = Literal[1, 2, 3, 4]
+
+
+@dataclass
+class MatchResult:
+    """Resultado de uma regra do motor de matching (Tier 1 a 4)."""
+
+    tier: MatchTier
+    rule_name: str
+    bank_transactions: List[BankTransaction]
+    erp_entries: List[ERPEntry]
+    confidence: float  # 0.0 a 1.0
+    status: MatchStatus  # AUTO = baixa automatica, SUGGESTED = fila de sugestoes
+    delta_value: float  # diferenca absoluta entre soma banco e soma ERP
+    delta_days: int  # diferenca em dias uteis entre as datas usadas no match
+    reason: str  # explicacao legivel, usada no log de auditoria
+
+
+@dataclass
+class MatchingResult:
+    """Saida completa de uma execucao do motor de matching."""
+
+    matches: List[MatchResult] = field(default_factory=list)
+    unmatched_bank: List[BankTransaction] = field(default_factory=list)
+    unmatched_erp: List[ERPEntry] = field(default_factory=list)
