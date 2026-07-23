@@ -205,6 +205,11 @@ table.tbl tr:hover td{background:#F7F9FD}
 
       <div class="err-msg" id="uploadErr"></div>
       <div class="upload-actions">
+        <button class="btn-gho" id="btnOpenProject" title="Abrir uma conciliação salva (.concil.json)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Abrir projeto
+        </button>
+        <input type="file" id="fileProject" accept=".json,.concil.json" hidden>
         <span class="sp"></span>
         <button class="btn-primary" id="btnConciliar" disabled>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
@@ -225,6 +230,10 @@ table.tbl tr:hover td{background:#F7F9FD}
       <button data-tab="audit">Auditoria <span class="count" id="cnt-audit">0</span></button>
       <span class="sp"></span>
       <div class="toolbar">
+        <button class="btn-sec btn-sm" id="btnSaveProject" title="Salvar a conciliação (.concil.json) para retomar depois">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+          Salvar projeto
+        </button>
         <button class="btn-sec btn-sm" id="btnExportCsv">Exportar CSV</button>
         <button class="btn-primary btn-sm" id="btnExportXlsx">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
@@ -811,6 +820,33 @@ function loadLS(){
 }
 function clearLS(){ try{ localStorage.removeItem(LS_KEY); }catch(e){} }
 
+/* --------------------------- salvar/abrir projeto (.concil.json) ----------- */
+/* Formato canônico compartilhado com a versão FastAPI (chaves snake_case):
+   um projeto salvo aqui abre lá e vice-versa. */
+const PROJECT_FORMAT="conciliacao-bancaria", PROJECT_VERSION=1;
+function toProject(operator){
+  return { format:PROJECT_FORMAT, version:PROJECT_VERSION,
+    saved_at:new Date().toISOString().slice(0,19)+"Z", operator:operator||"",
+    config:null,
+    statement:S.statement, bank_by_id:S.bankById, erp_by_id:S.erpById,
+    matches:S.matches, bank_fees:S.fees, audit:S.audit,
+    match_seq:S.matchSeq, fee_seq:S.feeSeq };
+}
+function fromProject(d){
+  if(!d || typeof d!=="object" || d.format!==PROJECT_FORMAT) throw new Error("Arquivo de projeto inválido (formato não reconhecido).");
+  if(d.version!==PROJECT_VERSION) throw new Error("Versão de projeto não suportada: "+d.version);
+  S.statement=d.statement||null;
+  S.bankById=d.bank_by_id||{}; S.erpById=d.erp_by_id||{};
+  S.matches=d.matches||[]; S.fees=d.bank_fees||[]; S.audit=d.audit||[];
+  S.matchSeq=(d.match_seq!=null?d.match_seq:S.matches.length);
+  S.feeSeq=(d.fee_seq!=null?d.fee_seq:S.fees.length);
+}
+function saveProject(){
+  const blob=new Blob([JSON.stringify(toProject(op()),null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.href=url; a.download="conciliacao.concil.json"; a.click(); URL.revokeObjectURL(url);
+}
+
 /* --------------------------- exportação CSV -------------------------------- */
 function buildReportRows(){
   const rows=[]; const feeBank=new Set(S.fees.map(f=>f.bank_id));
@@ -1087,6 +1123,18 @@ $("btnFeeConfirm").addEventListener("click",()=>{
 
 $("btnExportCsv").addEventListener("click",exportCSV);
 $("btnExportXlsx").addEventListener("click",exportXLSX);
+$("btnSaveProject").addEventListener("click",saveProject);
+$("btnOpenProject").addEventListener("click",()=>$("fileProject").click());
+$("fileProject").addEventListener("change", async (ev)=>{
+  const f=ev.target.files[0]; if(!f) return;
+  try{
+    const text=await readFileText(f);
+    fromProject(JSON.parse(text));
+    selBank=null; selErp.clear(); saveLS(); showDashboard(); render(); toast("Projeto aberto.");
+  }catch(e){
+    const el=$("uploadErr"); el.textContent="Falha ao abrir projeto: "+e.message; el.classList.add("show");
+  }finally{ ev.target.value=""; }
+});
 $("btnNewRecon").addEventListener("click",()=>{
   if(!confirm("Iniciar nova conciliação? Os dados atuais serão descartados.")) return;
   clearLS(); Object.assign(S,{statement:null,bankById:{},erpById:{},matches:[],fees:[],audit:[],matchSeq:0,feeSeq:0});

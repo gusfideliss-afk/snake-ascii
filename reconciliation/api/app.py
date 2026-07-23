@@ -7,6 +7,7 @@ da mesma execucao do servidor.
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import List, Optional
 
@@ -162,6 +163,32 @@ def api_export(fmt: str = "xlsx"):
         media_type=media,
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+@app.get("/api/save")
+def api_save(user: str = "operador"):
+    session = get_session()
+    if not session.bank_by_id:
+        raise HTTPException(status_code=400, detail="Nenhuma conciliacao carregada para salvar")
+    payload = json.dumps(session.to_project(operator=user), ensure_ascii=False, indent=2).encode("utf-8")
+    return Response(
+        content=payload,
+        media_type="application/json",
+        headers={"Content-Disposition": 'attachment; filename="conciliacao.concil.json"'},
+    )
+
+
+@app.post("/api/load")
+async def api_load(projeto: UploadFile = File(...)):
+    raw = await projeto.read()
+    try:
+        data = json.loads(raw)
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise HTTPException(status_code=400, detail="Arquivo de projeto invalido (JSON ilegivel).") from exc
+
+    global _session
+    _session = _guard(lambda: ReconciliationSession.from_project(data))
+    return get_session().state_dict()
 
 
 @app.get("/")

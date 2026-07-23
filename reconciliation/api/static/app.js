@@ -412,6 +412,27 @@ $("btnFeeConfirm").addEventListener("click", async () => {
   } catch (e) { toast(e.message, true); }
 });
 
+/* ------------------------------------------------------------- salvar / abrir */
+$("btnSaveProject").addEventListener("click", () => { window.location.href = "/api/save?user=" + encodeURIComponent(op()); });
+
+$("btnOpenProject").addEventListener("click", () => $("fileProject").click());
+$("fileProject").addEventListener("change", async (ev) => {
+  const f = ev.target.files[0];
+  if (!f) return;
+  const fd = new FormData();
+  fd.append("projeto", f);
+  try {
+    const res = await fetch("/api/load", { method: "POST", body: fd });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || `Erro ${res.status}`);
+    STATE = data; selBank = null; selErp.clear();
+    showDashboard(); render();
+    toast("Projeto aberto.");
+  } catch (e) {
+    const el = $("uploadErr"); el.textContent = "Falha ao abrir projeto: " + e.message; el.classList.add("show");
+  } finally { ev.target.value = ""; }
+});
+
 /* ------------------------------------------------------------- export / novo */
 $("btnExportXlsx").addEventListener("click", () => { window.location.href = "/api/export?fmt=xlsx"; });
 $("btnExportCsv").addEventListener("click", () => { window.location.href = "/api/export?fmt=csv"; });

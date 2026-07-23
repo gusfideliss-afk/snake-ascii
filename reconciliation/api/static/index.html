@@ -73,6 +73,11 @@
       <div class="err-msg" id="uploadErr"></div>
 
       <div class="upload-actions">
+        <button class="btn-gho" id="btnOpenProject" title="Abrir uma conciliação salva (.concil.json)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Abrir projeto
+        </button>
+        <input type="file" id="fileProject" accept=".json,.concil.json" hidden>
         <span class="sp"></span>
         <button class="btn-primary" id="btnConciliar" disabled>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
@@ -94,6 +99,10 @@
       <button data-tab="audit">Auditoria <span class="count" id="cnt-audit">0</span></button>
       <span class="sp"></span>
       <div class="toolbar">
+        <button class="btn-sec btn-sm" id="btnSaveProject" title="Salvar a conciliação (.concil.json) para retomar depois">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+          Salvar projeto
+        </button>
         <button class="btn-sec btn-sm" id="btnExportCsv">Exportar CSV</button>
         <button class="btn-primary btn-sm" id="btnExportXlsx">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>

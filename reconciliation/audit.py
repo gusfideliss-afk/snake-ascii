@@ -69,5 +69,24 @@ class AuditLog:
     def to_list(self) -> List[Dict]:
         return [e.to_dict() for e in self._entries]
 
+    @classmethod
+    def from_list(cls, rows: Optional[List[Dict]]) -> "AuditLog":
+        """Reconstroi um AuditLog a partir da lista serializada (to_list)."""
+        log = cls()
+        for r in rows or []:
+            log._entries.append(
+                AuditLogEntry(
+                    timestamp=r.get("timestamp", ""),
+                    user=r.get("user", "sistema"),
+                    action=r.get("action", ""),
+                    match_type=r.get("match_type", ""),
+                    bank_fitids=tuple(r.get("bank_fitids", []) or ()),
+                    erp_doc_ids=tuple(r.get("erp_doc_ids", []) or ()),
+                    amount=round(float(r.get("amount", 0.0) or 0.0), 2),
+                    detail=r.get("detail", ""),
+                )
+            )
+        return log
+
     def __len__(self) -> int:
         return len(self._entries)

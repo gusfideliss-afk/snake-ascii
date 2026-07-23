@@ -12,7 +12,8 @@ respostas usam esses ids.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import IO, Dict, List, Optional, Union
 
@@ -24,6 +25,11 @@ from reconciliation.parsers.erp_parser import parse_erp_file
 from reconciliation.parsers.ofx_parser import parse_ofx
 
 SETTLED_STATUSES = ("AUTO", "CONFIRMED", "MANUAL")
+
+# Formato do arquivo de projeto salvo (.concil.json). Compartilhado entre a
+# versao FastAPI e a standalone, para que um projeto salvo em uma abra na outra.
+PROJECT_FORMAT = "conciliacao-bancaria"
+PROJECT_VERSION = 1
 
 
 @dataclass
@@ -379,6 +385,58 @@ class ReconciliationSession:
             "erp_by_id": {eid: self._erp_dict(eid) for eid in self.erp_by_id},
             "audit": self.audit.to_list(),
         }
+
+    # ------------------------------------------------------------- Persistencia ---
+
+    def to_project(self, operator: str = "") -> Dict:
+        """Serializa a sessao inteira para o formato .concil.json (versionado).
+
+        Preserva o estado completo - extrato, titulos, matches, tarifas e log
+        de auditoria - para retomar a conciliacao exatamente de onde parou.
+        """
+        return {
+            "format": PROJECT_FORMAT,
+            "version": PROJECT_VERSION,
+            "saved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "operator": operator,
+            "config": asdict(self.config),
+            "statement": asdict(self.statement) if self.statement is not None else None,
+            "bank_by_id": {bid: asdict(t) for bid, t in self.bank_by_id.items()},
+            "erp_by_id": {eid: asdict(e) for eid, e in self.erp_by_id.items()},
+            "matches": [m.to_dict() for m in self.matches],
+            "bank_fees": [f.to_dict() for f in self.bank_fees],
+            "audit": self.audit.to_list(),
+            "match_seq": self._match_seq,
+            "fee_seq": self._fee_seq,
+        }
+
+    @classmethod
+    def from_project(cls, data: Dict) -> "ReconciliationSession":
+        """Reconstroi uma sessao a partir de um projeto .concil.json."""
+        if not isinstance(data, dict) or data.get("format") != PROJECT_FORMAT:
+            raise ValueError("Arquivo de projeto invalido (formato nao reconhecido).")
+        version = data.get("version")
+        if version != PROJECT_VERSION:
+            raise ValueError(f"Versao de projeto nao suportada: {version}")
+
+        session = cls()
+        if data.get("config"):
+            session.config = MatchingConfig(**data["config"])
+
+        stmt_data = data.get("statement")
+        if stmt_data:
+            stmt_fields = {k: v for k, v in stmt_data.items() if k != "transactions"}
+            transactions = [BankTransaction(**t) for t in stmt_data.get("transactions", [])]
+            session.statement = OFXStatement(transactions=transactions, **stmt_fields)
+
+        session.bank_by_id = {bid: BankTransaction(**t) for bid, t in (data.get("bank_by_id") or {}).items()}
+        session.erp_by_id = {eid: ERPEntry(**e) for eid, e in (data.get("erp_by_id") or {}).items()}
+        session.matches = [MatchRecord(**m) for m in (data.get("matches") or [])]
+        session.bank_fees = [BankFeeRecord(**f) for f in (data.get("bank_fees") or [])]
+        session.audit = AuditLog.from_list(data.get("audit"))
+        session._match_seq = data.get("match_seq", len(session.matches))
+        session._fee_seq = data.get("fee_seq", len(session.bank_fees))
+        return session
 
     # ----------------------------------------------------------------- Internos ---
 
