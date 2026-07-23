@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import IO, Optional, Union
+from typing import IO, List, Optional, Union
 
 from reconciliation.models import BankTransaction, OFXStatement
 from reconciliation.normalization import normalize_amount, normalize_text, parse_date_to_iso
@@ -108,7 +108,20 @@ def parse_ofx(source: Union[str, Path, bytes, IO]) -> OFXStatement:
     closing_balance = normalize_amount(balamt)
     closing_balance_date = parse_date_to_iso(dtasof) if dtasof else None
 
-    opening_balance = normalize_amount(closing_balance - sum(t.amount for t in transactions))
+    sum_transactions = normalize_amount(sum(t.amount for t in transactions))
+    opening_balance = normalize_amount(closing_balance - sum_transactions)
+
+    # Validacao de integridade: FITIDs repetidos indicam a mesma transacao
+    # importada duas vezes, o que corromperia a soma e o saldo derivado.
+    # FITIDs vazios sao ignorados (alguns bancos nao preenchem).
+    seen: set = set()
+    duplicate_fitids: List[str] = []
+    for t in transactions:
+        if not t.fitid:
+            continue
+        if t.fitid in seen and t.fitid not in duplicate_fitids:
+            duplicate_fitids.append(t.fitid)
+        seen.add(t.fitid)
 
     acct_match = _BANKACCTFROM_RE.search(content)
     bank_id = _tag(acct_match.group(1), "BANKID") if acct_match else None
@@ -125,4 +138,6 @@ def parse_ofx(source: Union[str, Path, bytes, IO]) -> OFXStatement:
         closing_balance_date=closing_balance_date,
         opening_balance=opening_balance,
         transactions=transactions,
+        sum_transactions=sum_transactions,
+        duplicate_fitids=duplicate_fitids,
     )

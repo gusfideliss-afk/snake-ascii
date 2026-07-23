@@ -131,6 +131,6 @@ Camadas, em ordem de execução (cada uma só enxerga o que sobrou da anterior):
 | Tier | Regra | Critério | Ação |
 | :--- | :--- | :--- | :--- |
 | 1 | Exact Match | Valor + data idênticos + referência (doc/NSU/CNPJ) no memo | `AUTO` (confiança 1.0) |
-| 2 | Temporal Match | Valor idêntico, data a até 5 dias úteis | `AUTO` (≤3 dias úteis) ou `SUGGESTED` (4-5) |
+| 2 | Temporal Match | Valor idêntico, data a até 5 dias úteis (considera feriados bancários nacionais) | `AUTO` (≤3 dias úteis) ou `SUGGESTED` (4-5) |
 | 3 | Fuzzy Reference Match | Valor ±R$0,05 + similaridade textual (rapidfuzz) ≥ 80% | sempre `SUGGESTED` |
 | 4 | Combinatorial Match | 1 lançamento do banco = soma exata de N títulos do ERP (subset sum) | sempre `SUGGESTED` |

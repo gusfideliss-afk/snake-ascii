@@ -122,15 +122,23 @@ function renderAnchors() {
   const s = STATE.summary;
   const strip = $("anchorStrip");
   if (s.closing_balance === undefined) { strip.innerHTML = ""; return; }
+  const dup = s.duplicate_fitids_count || 0;
+  const check = dup
+    ? `<div class="lock" style="color:var(--red)" title="FITIDs repetidos: ${esc((s.duplicate_fitids||[]).join(', '))}">
+         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+         ${dup} FITID(s) duplicado(s)
+       </div>`
+    : `<div class="lock" style="color:var(--green)">
+         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+         saldo consistente
+       </div>`;
   strip.innerHTML = `
     <div class="a"><span>Saldo Inicial (derivado)</span><b>${fmtMoney(s.opening_balance)}</b></div>
-    <div class="a"><span>Saldo Final — âncora OFX</span><b>${fmtMoney(s.closing_balance)}</b></div>
+    <div class="a"><span>+ Créditos</span><b class="pos" style="color:var(--green)">${fmtMoney(s.sum_credits)}</b></div>
+    <div class="a"><span>− Débitos</span><b style="color:var(--red)">${fmtMoney(s.sum_debits)}</b></div>
+    <div class="a"><span>= Saldo Final — âncora OFX</span><b>${fmtMoney(s.closing_balance)}</b></div>
     <div class="a"><span>Data do saldo</span><b>${fmtDate(s.closing_balance_date)}</b></div>
-    <div class="a"><span>Moeda</span><b>${esc(s.currency || "BRL")}</b></div>
-    <div class="lock">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-      âncoras inalteráveis
-    </div>`;
+    ${check}`;
 }
 
 function renderKpis() {

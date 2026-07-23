@@ -136,13 +136,17 @@ def to_cents(amount: float) -> int:
     return int(round(amount * 100))
 
 
-def business_days_between(date_a: str, date_b: str) -> int:
-    """Numero de dias uteis (seg-sex) estritamente entre duas datas ISO.
+def business_days_between(date_a: str, date_b: str, skip_holidays: bool = True) -> int:
+    """Numero de dias uteis estritamente entre duas datas ISO.
 
-    A ordem das datas nao importa; o resultado e sempre >= 0. Nao considera
-    feriados - apenas fins de semana - para manter o calculo deterministico
-    sem depender de tabela de feriados regional.
+    A ordem das datas nao importa; o resultado e sempre >= 0. Alem dos fins
+    de semana, pula feriados bancarios nacionais (skip_holidays=True), pois
+    a compensacao no Brasil nao ocorre nesses dias. Passe skip_holidays=False
+    para o comportamento antigo (apenas seg-sex).
     """
+    # Import local para evitar ciclo (holidays nao depende de normalization).
+    from reconciliation.holidays import is_holiday
+
     d1 = date.fromisoformat(date_a)
     d2 = date.fromisoformat(date_b)
     if d1 > d2:
@@ -151,6 +155,9 @@ def business_days_between(date_a: str, date_b: str) -> int:
     current = d1
     while current < d2:
         current += timedelta(days=1)
-        if current.weekday() < 5:
-            days += 1
+        if current.weekday() >= 5:
+            continue
+        if skip_holidays and is_holiday(current):
+            continue
+        days += 1
     return days

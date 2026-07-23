@@ -33,6 +33,8 @@ class OFXStatement:
     closing_balance_date: Optional[str]
     opening_balance: float  # derivado: closing_balance - soma(transacoes)
     transactions: List[BankTransaction] = field(default_factory=list)
+    sum_transactions: float = 0.0  # soma dos valores das transacoes do periodo
+    duplicate_fitids: List[str] = field(default_factory=list)  # FITIDs repetidos (alerta de auditoria)
 
 
 @dataclass

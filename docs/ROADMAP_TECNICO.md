@@ -14,11 +14,13 @@ Já implementado e testado:
 - ✅ Camada de orquestração (`ReconciliationSession`) com ações manuais e **log de auditoria**.
 - ✅ Exportação **Excel/CSV** consolidada (abas Conciliação/Resumo/Auditoria).
 - ✅ Duas interfaces: **FastAPI + HTML/CSS/JS** e **standalone** (arquivo único, offline, com XLSX embutido).
-- ✅ **39 testes** automatizados (parsers, engine, session, export, API).
+- ✅ **50 testes** automatizados (parsers, engine, session, export, API, feriados, saldo).
+- ✅ **Feriados bancários nacionais** no cálculo de dias úteis (Tier 2/4) — fixos + móveis da Páscoa.
+- ✅ **Validação de saldo**: aritmética da âncora exibida (inicial + créditos − débitos = final) e alerta de **FITID duplicado**.
 
 Limitações conhecidas que o roadmap ataca:
 - Estado **em memória** (servidor) — reiniciar perde a sessão.
-- Dias úteis **ignoram feriados**.
+- Feriados **estaduais/municipais** ainda fora (só nacionais).
 - Mapeamento de colunas do ERP é automático, **sem override manual** na UI.
 - **Sem multiusuário / autenticação**.
 - Match manual **não é reabrível** item a item (só reimportando).

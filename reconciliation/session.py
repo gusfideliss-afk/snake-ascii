@@ -342,10 +342,25 @@ class ReconciliationSession:
             "bank_fees_count": len(self.bank_fees),
         }
         if self.statement is not None:
-            summary["opening_balance"] = self.statement.opening_balance
-            summary["closing_balance"] = self.statement.closing_balance
-            summary["closing_balance_date"] = self.statement.closing_balance_date
-            summary["currency"] = self.statement.currency
+            stmt = self.statement
+            summary["opening_balance"] = stmt.opening_balance
+            summary["closing_balance"] = stmt.closing_balance
+            summary["closing_balance_date"] = stmt.closing_balance_date
+            summary["currency"] = stmt.currency
+            # Validacao/transparencia da ancora: aritmetica saldo inicial +
+            # creditos - debitos = saldo final, e alerta de FITID duplicado.
+            sum_credits = round(sum(t.amount for t in stmt.transactions if t.amount > 0), 2)
+            sum_debits = round(sum(t.amount for t in stmt.transactions if t.amount < 0), 2)
+            summary["sum_credits"] = sum_credits
+            summary["sum_debits"] = sum_debits
+            summary["sum_transactions"] = stmt.sum_transactions
+            summary["duplicate_fitids"] = list(stmt.duplicate_fitids)
+            summary["duplicate_fitids_count"] = len(stmt.duplicate_fitids)
+            # Consistencia: saldo inicial + soma == saldo final (com tolerancia de 1 centavo).
+            summary["balance_ok"] = (
+                abs(to_cents(stmt.opening_balance + stmt.sum_transactions) - to_cents(stmt.closing_balance)) <= 1
+                and not stmt.duplicate_fitids
+            )
         return summary
 
     def state_dict(self) -> Dict:
