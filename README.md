@@ -3,6 +3,13 @@
 Ferramenta determinística para cruzar extrato bancário (OFX) com relatórios
 de Contas a Pagar e Contas a Receber exportados do ERP.
 
+## Documentação
+
+- 📗 **[Playbook Operacional](docs/PLAYBOOK_OPERACIONAL.md)** — passo a passo para
+  o operador rodar uma conciliação real, com checklist e troubleshooting.
+- 🛠️ **[Roadmap Técnico](docs/ROADMAP_TECNICO.md)** — plano de evolução para
+  produção (persistência, motor, deploy, integrações, segurança).
+
 ## Estrutura do projeto
 
 ```
