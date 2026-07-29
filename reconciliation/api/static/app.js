@@ -79,6 +79,16 @@ $("btnConciliar").addEventListener("click", async () => {
   fd.append("user", op());
 
   try {
+    // Se o cabeçalho do ERP fugir do padrão, pede o mapeamento manual antes de enviar.
+    if (files.pagar) {
+      const map = await ensureColumnMap(files.pagar);
+      if (map) fd.append("pagar_map", JSON.stringify(map));
+    }
+    if (files.receber) {
+      const map = await ensureColumnMap(files.receber);
+      if (map) fd.append("receber_map", JSON.stringify(map));
+    }
+
     const res = await fetch("/api/upload", { method: "POST", body: fd });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.detail || `Erro ${res.status}`);
@@ -95,6 +105,59 @@ $("btnConciliar").addEventListener("click", async () => {
     btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> Conciliar';
   }
 });
+
+/* ------------------------- mapeamento manual de colunas -------------------- */
+const MAP_FIELDS = [
+  { f: "date", label: "Data (pagamento/recebimento)", req: true },
+  { f: "amount", label: "Valor", req: true },
+  { f: "doc_id", label: "Documento / NSU", req: false },
+  { f: "description", label: "Histórico / Descrição", req: false },
+  { f: "party", label: "Fornecedor / Cliente", req: false },
+  { f: "document_ref", label: "CNPJ / CPF", req: false },
+];
+let mapResolver = null;
+
+/* Consulta o backend; só abre o modal se faltar data/valor. Retorna o mapa (ou null). */
+async function ensureColumnMap(file) {
+  const fd = new FormData();
+  fd.append("arquivo", file);
+  const res = await fetch("/api/erp/inspect", { method: "POST", body: fd });
+  const info = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(info.detail || "Falha ao ler o arquivo do ERP.");
+  if (!info.missing_required || !info.missing_required.length) return null;
+  return await promptColumnMap(file.name, info);
+}
+
+function promptColumnMap(fileName, info) {
+  return new Promise((resolve, reject) => {
+    mapResolver = { resolve, reject };
+    $("mapFileName").textContent = fileName;
+    const headers = info.headers || [];
+    const auto = info.auto_map || {};
+    $("mapFields").innerHTML = MAP_FIELDS.map((d) => {
+      const cur = auto[d.f] || "";
+      const opts = [`<option value="">— ${d.req ? "selecione" : "não usar"} —</option>`]
+        .concat(headers.map((h) => `<option value="${esc(h)}" ${h === cur ? "selected" : ""}>${esc(h)}</option>`)).join("");
+      return `<label style="font-size:12.5px;color:#3A4A5C;font-weight:600;display:flex;flex-direction:column;gap:5px">
+        ${esc(d.label)}${d.req ? ' <span style="color:var(--red)">*</span>' : ''}
+        <select data-mapfield="${d.f}">${opts}</select></label>`;
+    }).join("");
+    $("mapModal").classList.add("show");
+  });
+}
+$("btnMapConfirm").addEventListener("click", () => {
+  const map = {};
+  $("mapFields").querySelectorAll("[data-mapfield]").forEach((sel) => { if (sel.value) map[sel.dataset.mapfield] = sel.value; });
+  if (!map.date || !map.amount) { toast("Selecione as colunas de Data e Valor.", true); return; }
+  $("mapModal").classList.remove("show");
+  if (mapResolver) { mapResolver.resolve(map); mapResolver = null; }
+});
+function cancelMap() {
+  $("mapModal").classList.remove("show");
+  if (mapResolver) { mapResolver.reject(new Error("Mapeamento de colunas cancelado.")); mapResolver = null; }
+}
+$("btnMapCancel").addEventListener("click", cancelMap);
+$("mapModal").addEventListener("click", (e) => { if (e.target === $("mapModal")) cancelMap(); });
 
 function showDashboard() {
   $("uploadScreen").classList.add("hidden");

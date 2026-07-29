@@ -229,7 +229,7 @@ Antes de exportar, valide o fechamento:
 | Sintoma | Causa provável | O que fazer |
 | :--- | :--- | :--- |
 | “Arquivo OFX sem `<LEDGERBAL>`” | Banco não exportou o saldo | Reexporte o OFX marcando saldo, ou peça outro formato ao banco |
-| “Colunas obrigatórias não encontradas” | Cabeçalho de data/valor com nome fora do padrão | Renomeie a coluna para um dos nomes reconhecidos (ex.: `Valor`, `Data Pagamento`) |
+| Abriu o modal “Mapear colunas” | Cabeçalho de data/valor com nome fora do padrão | Aponte, nos seletores, qual coluna é a **Data** e qual é o **Valor** (os demais são opcionais) e confirme — não precisa renomear a planilha |
 | “Formato de data não reconhecido” | Data como texto estranho na planilha | Padronize para `dd/mm/aaaa` ou data real do Excel |
 | % automático muito baixo | Datas de emissão em vez de baixa; valores divergentes | Use a data de pagamento/recebimento; confira arredondamentos |
 | Recebimento de cartão não casa | Banco deposita o lote líquido; ERP tem as parcelas | Deixe o **Tier 4** sugerir, ou faça match manual 1→N |

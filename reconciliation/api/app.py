@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from reconciliation.export.report import export_report
+from reconciliation.parsers.erp_parser import inspect_erp_columns
 from reconciliation.session import ReconciliationSession
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -78,24 +79,48 @@ def api_reset():
     return get_session().state_dict()
 
 
+def _parse_map(raw: Optional[str]) -> Optional[dict]:
+    """Interpreta um column_map recebido como string JSON (Form)."""
+    if not raw:
+        return None
+    try:
+        data = json.loads(raw)
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(status_code=400, detail="Mapeamento de colunas invalido (JSON).") from exc
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=400, detail="Mapeamento de colunas deve ser um objeto.")
+    return {k: v for k, v in data.items() if v}
+
+
+@app.post("/api/erp/inspect")
+async def api_erp_inspect(arquivo: UploadFile = File(...)):
+    """Analisa o cabecalho de um arquivo de ERP e propoe o mapeamento de colunas."""
+    raw = await arquivo.read()
+    return _guard(lambda: inspect_erp_columns(raw, source_file=arquivo.filename or ""))
+
+
 @app.post("/api/upload")
 async def api_upload(
     ofx: UploadFile = File(...),
     pagar: Optional[UploadFile] = File(None),
     receber: Optional[UploadFile] = File(None),
+    pagar_map: Optional[str] = Form(None),
+    receber_map: Optional[str] = Form(None),
     user: str = Form("operador"),
 ):
     reset_session()
     session = get_session()
 
     ofx_bytes = await ofx.read()
+    pagar_column_map = _parse_map(pagar_map)
+    receber_column_map = _parse_map(receber_map)
 
     def _load():
         session.load_ofx(ofx_bytes)
         if pagar is not None:
-            session.load_erp(pagar_bytes, kind="PAGAR", source_file=pagar.filename or "pagar")
+            session.load_erp(pagar_bytes, kind="PAGAR", source_file=pagar.filename or "pagar", column_map=pagar_column_map)
         if receber is not None:
-            session.load_erp(receber_bytes, kind="RECEBER", source_file=receber.filename or "receber")
+            session.load_erp(receber_bytes, kind="RECEBER", source_file=receber.filename or "receber", column_map=receber_column_map)
         session.run_engine(user=user)
 
     pagar_bytes = await pagar.read() if pagar is not None else b""

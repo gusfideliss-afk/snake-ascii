@@ -110,8 +110,11 @@ class ReconciliationSession:
         source: Union[str, Path, bytes, IO],
         kind: str,
         source_file: str = "",
+        column_map: Optional[Dict[str, str]] = None,
     ) -> List[ERPEntry]:
-        entries = parse_erp_file(source, kind=kind, source_file=source_file)  # type: ignore[arg-type]
+        entries = parse_erp_file(
+            source, kind=kind, source_file=source_file, column_map=column_map  # type: ignore[arg-type]
+        )
         start = len(self.erp_by_id)
         for offset, entry in enumerate(entries):
             self.erp_by_id[f"E{start + offset}"] = entry

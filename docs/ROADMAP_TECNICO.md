@@ -14,15 +14,15 @@ Já implementado e testado:
 - ✅ Camada de orquestração (`ReconciliationSession`) com ações manuais e **log de auditoria**.
 - ✅ Exportação **Excel/CSV** consolidada (abas Conciliação/Resumo/Auditoria).
 - ✅ Duas interfaces: **FastAPI + HTML/CSS/JS** e **standalone** (arquivo único, offline, com XLSX embutido).
-- ✅ **58 testes** automatizados (parsers, engine, session, export, API, feriados, saldo, persistência).
+- ✅ **66 testes** automatizados (parsers, engine, session, export, API, feriados, saldo, persistência, mapeamento).
 - ✅ **Feriados bancários nacionais** no cálculo de dias úteis (Tier 2/4) — fixos + móveis da Páscoa.
 - ✅ **Validação de saldo**: aritmética da âncora exibida (inicial + créditos − débitos = final) e alerta de **FITID duplicado**.
 - ✅ **Persistência**: salvar/abrir a conciliação como `.concil.json` (nas duas versões), com formato **compatível entre standalone e FastAPI**.
+- ✅ **Override manual de colunas do ERP**: quando o auto-mapeamento não acha data/valor, a UI abre um modal para o operador apontar as colunas (em vez de dar erro).
 
 Limitações conhecidas que o roadmap ataca:
 - Estado do **servidor ainda em memória** (sessão única) — persistência é via arquivo `.concil.json`, sem banco/histórico.
 - Feriados **estaduais/municipais** ainda fora (só nacionais).
-- Mapeamento de colunas do ERP é automático, **sem override manual** na UI.
 - **Sem multiusuário / autenticação**.
 - Match manual **não é reabrível** item a item (só reimportando).
 - Fuzzy é uma aproximação de `token_set_ratio` (JS) — boa, mas não idêntica ao rapidfuzz.

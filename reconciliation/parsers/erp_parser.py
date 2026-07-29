@@ -61,6 +61,49 @@ def _find_column(normalized_headers: Dict[str, str], candidates: List[str]) -> O
     return None
 
 
+def _resolve_columns(
+    columns: List[str], column_map: Optional[Dict[str, str]] = None
+) -> Dict[str, Optional[str]]:
+    """Resolve cada campo do ERP para uma coluna do arquivo.
+
+    column_map (opcional) sobrescreve a deteccao automatica campo a campo,
+    mas apenas quando traz um valor nao-vazio - assim o operador pode mapear
+    so `date`/`amount` manualmente e deixar o resto no automatico.
+    """
+    normalized_headers = {_normalize_header(col): col for col in columns}
+    resolved: Dict[str, Optional[str]] = {}
+    for field_name, candidates in DEFAULT_COLUMN_CANDIDATES.items():
+        override = (column_map or {}).get(field_name)
+        if override:
+            resolved[field_name] = override
+        else:
+            resolved[field_name] = _find_column(normalized_headers, candidates)
+    return resolved
+
+
+def inspect_erp_columns(
+    source: Union[str, Path, bytes, IO],
+    source_file: str = "",
+    column_map: Optional[Dict[str, str]] = None,
+) -> Dict:
+    """Analisa o cabecalho de um arquivo de ERP SEM levantar erro.
+
+    Retorna os cabecalhos disponiveis, o mapeamento automatico proposto e
+    quais campos obrigatorios ficaram sem coluna - a UI usa isso para abrir
+    o seletor manual de colunas quando `missing_required` nao esta vazio.
+    """
+    filename_hint = source_file or (str(source) if isinstance(source, (str, Path)) else "")
+    df = _read_dataframe(source, filename_hint)
+    df = df.dropna(how="all")
+    resolved = _resolve_columns(list(df.columns), column_map)
+    missing_required = [f for f in REQUIRED_FIELDS if not resolved.get(f)]
+    return {
+        "headers": [str(c) for c in df.columns],
+        "auto_map": {k: (v if v is None else str(v)) for k, v in resolved.items()},
+        "missing_required": missing_required,
+    }
+
+
 def _source_to_bytes(source: Union[str, Path, bytes, IO]) -> bytes:
     if isinstance(source, bytes):
         return source
@@ -111,14 +154,7 @@ def parse_erp_file(
     df = _read_dataframe(source, filename_hint)
     df = df.dropna(how="all")
 
-    normalized_headers = {_normalize_header(col): col for col in df.columns}
-
-    resolved: Dict[str, Optional[str]] = {}
-    for field_name, candidates in DEFAULT_COLUMN_CANDIDATES.items():
-        if column_map and field_name in column_map:
-            resolved[field_name] = column_map[field_name]
-        else:
-            resolved[field_name] = _find_column(normalized_headers, candidates)
+    resolved = _resolve_columns(list(df.columns), column_map)
 
     missing_required = [f for f in REQUIRED_FIELDS if not resolved.get(f)]
     if missing_required:

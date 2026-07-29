@@ -191,6 +191,19 @@
   </div>
 </div>
 
+<!-- Modal: mapeamento manual de colunas do ERP -->
+<div class="overlay" id="mapModal">
+  <div class="modal" style="width:460px">
+    <h2>Mapear colunas — <span id="mapFileName"></span></h2>
+    <div class="fee-target" id="mapHint">Não reconhecemos as colunas de <b>Data</b> e/ou <b>Valor</b> automaticamente. Aponte-as abaixo (os demais campos são opcionais).</div>
+    <div id="mapFields" style="display:flex;flex-direction:column;gap:11px"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="btnMapConfirm">Confirmar mapeamento</button>
+      <button class="btn-sec" id="btnMapCancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script src="/static/app.js"></script>

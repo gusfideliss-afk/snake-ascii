@@ -290,6 +290,16 @@ table.tbl tr:hover td{background:#F7F9FD}
   </div>
 </div>
 
+<!-- Modal: mapeamento manual de colunas do ERP -->
+<div class="overlay" id="mapModal">
+  <div class="modal" style="width:460px">
+    <h2>Mapear colunas — <span id="mapFileName"></span></h2>
+    <div class="fee-target" id="mapHint">Não reconhecemos as colunas de <b>Data</b> e/ou <b>Valor</b> automaticamente. Aponte-as abaixo (os demais campos são opcionais).</div>
+    <div id="mapFields" style="display:flex;flex-direction:column;gap:11px"></div>
+    <div class="modal-actions"><button class="btn-primary" id="btnMapConfirm">Confirmar mapeamento</button><button class="btn-sec" id="btnMapCancel">Cancelar</button></div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <!-- SheetJS (xlsx) 0.18.5 — Apache-2.0, https://sheetjs.com — embutido para import/export XLSX offline -->
@@ -525,12 +535,22 @@ function findCol(normHeaders, candidates){
   for(const c of candidates){ for(const nh in normHeaders){ if(nh.includes(c)) return normHeaders[nh]; } }
   return null;
 }
-function parseERP(table, kind, sourceName){
-  const {headers, rows}=table;
-  const normHeaders={}; headers.forEach((h,i)=>{ normHeaders[normalizeText(h)]=i; });
+/* Resolve campo -> índice de coluna. columnMap (opcional) mapeia campo -> NOME
+   da coluna e sobrescreve a detecção automática (só quando não-vazio). */
+function resolveErp(headers, columnMap){
+  const normHeaders={}, nameToIdx={};
+  headers.forEach((h,i)=>{ normHeaders[normalizeText(h)]=i; nameToIdx[String(h)]=i; });
   const resolved={};
-  for(const f in ERP_CANDIDATES) resolved[f]=findCol(normHeaders, ERP_CANDIDATES[f]);
-  const missing=["date","amount"].filter(f=>resolved[f]===null);
+  for(const f in ERP_CANDIDATES){
+    const ov=columnMap && columnMap[f];
+    resolved[f] = (ov && nameToIdx[ov]!==undefined) ? nameToIdx[ov] : findCol(normHeaders, ERP_CANDIDATES[f]);
+  }
+  const missing=["date","amount"].filter(f=>resolved[f]===null || resolved[f]===undefined);
+  return {resolved, missing};
+}
+function parseERP(table, kind, sourceName, columnMap){
+  const {headers, rows}=table;
+  const {resolved, missing}=resolveErp(headers, columnMap);
   if(missing.length) throw new Error(`Colunas obrigatórias não encontradas em ${sourceName}: ${missing}. Cabeçalhos: ${headers.join(", ")}`);
 
   const forceSign = kind==="PAGAR" ? -1 : 1;
@@ -724,12 +744,12 @@ function usedErpIds(){ const s=new Set(); S.matches.forEach(m=>m.erp_ids.forEach
 function pendingBank(){ const u=usedBankIds(); return Object.keys(S.bankById).filter(b=>!u.has(b)); }
 function pendingErp(){ const u=usedErpIds(); return Object.keys(S.erpById).filter(e=>!u.has(e)); }
 
-function loadAndRun(ofxText, pagarTable, pagarName, receberTable, receberName, user){
+function loadAndRun(ofxText, pagarTable, pagarName, receberTable, receberName, user, pagarMap, receberMap){
   S.statement=parseOFX(ofxText);
   S.bankById={}; S.statement.transactions.forEach((t,i)=> S.bankById["B"+i]=t);
   S.erpById={}; let n=0;
-  if(pagarTable!=null){ parseERP(pagarTable,"PAGAR",pagarName).forEach(e=>{ S.erpById["E"+(n++)]=e; }); }
-  if(receberTable!=null){ parseERP(receberTable,"RECEBER",receberName).forEach(e=>{ S.erpById["E"+(n++)]=e; }); }
+  if(pagarTable!=null){ parseERP(pagarTable,"PAGAR",pagarName,pagarMap).forEach(e=>{ S.erpById["E"+(n++)]=e; }); }
+  if(receberTable!=null){ parseERP(receberTable,"RECEBER",receberName,receberMap).forEach(e=>{ S.erpById["E"+(n++)]=e; }); }
   S.matches=[]; S.fees=[]; S.audit=[]; S.matchSeq=0; S.feeSeq=0;
 
   const bankList=Object.values(S.bankById), erpList=Object.values(S.erpById);
@@ -941,6 +961,52 @@ async function readErpTable(f){
   });
 });
 
+/* ------------------------- mapeamento manual de colunas -------------------- */
+const MAP_FIELDS=[
+  {f:"date", label:"Data (pagamento/recebimento)", req:true},
+  {f:"amount", label:"Valor", req:true},
+  {f:"doc_id", label:"Documento / NSU", req:false},
+  {f:"description", label:"Histórico / Descrição", req:false},
+  {f:"party", label:"Fornecedor / Cliente", req:false},
+  {f:"document_ref", label:"CNPJ / CPF", req:false},
+];
+let mapResolver=null;
+/* Só abre o modal se faltar data/valor; senão devolve null (usa auto-detecção). */
+async function ensureColumnMap(fileName, table){
+  const {missing}=resolveErp(table.headers, null);
+  if(!missing.length) return null;
+  return await promptColumnMap(fileName, table);
+}
+function promptColumnMap(fileName, table){
+  return new Promise((resolve, reject)=>{
+    mapResolver={resolve, reject};
+    $("mapFileName").textContent=fileName;
+    const {resolved}=resolveErp(table.headers, null);
+    const nameAt=(i)=> (i==null)?"":String(table.headers[i]);
+    $("mapFields").innerHTML=MAP_FIELDS.map(d=>{
+      const cur=nameAt(resolved[d.f]);
+      const opts=[`<option value="">— ${d.req?"selecione":"não usar"} —</option>`]
+        .concat(table.headers.map(h=>`<option value="${esc(String(h))}" ${String(h)===cur?"selected":""}>${esc(String(h))}</option>`)).join("");
+      return `<label style="font-size:12.5px;color:#3A4A5C;font-weight:600;display:flex;flex-direction:column;gap:5px">
+        ${esc(d.label)}${d.req?' <span style="color:var(--red)">*</span>':''}
+        <select data-mapfield="${d.f}">${opts}</select></label>`;
+    }).join("");
+    $("mapModal").classList.add("show");
+  });
+}
+$("btnMapConfirm").addEventListener("click", ()=>{
+  const map={};
+  $("mapFields").querySelectorAll("[data-mapfield]").forEach(sel=>{ if(sel.value) map[sel.dataset.mapfield]=sel.value; });
+  if(!map.date || !map.amount){ toast("Selecione as colunas de Data e Valor.", true); return; }
+  $("mapModal").classList.remove("show");
+  if(mapResolver){ mapResolver.resolve(map); mapResolver=null; }
+});
+$("btnMapCancel").addEventListener("click", ()=>{
+  $("mapModal").classList.remove("show");
+  if(mapResolver){ mapResolver.reject(new Error("Mapeamento de colunas cancelado.")); mapResolver=null; }
+});
+$("mapModal").addEventListener("click", (e)=>{ if(e.target===$("mapModal")){ $("mapModal").classList.remove("show"); if(mapResolver){ mapResolver.reject(new Error("Mapeamento de colunas cancelado.")); mapResolver=null; } } });
+
 $("btnConciliar").addEventListener("click", async ()=>{
   if(!files.ofx) return;
   const btn=$("btnConciliar"); btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Conciliando...';
@@ -949,7 +1015,10 @@ $("btnConciliar").addEventListener("click", async ()=>{
     const ofxText=await readFileText(files.ofx);
     const pagarTable=files.pagar?await readErpTable(files.pagar):null;
     const receberTable=files.receber?await readErpTable(files.receber):null;
-    loadAndRun(ofxText, pagarTable, files.pagar?files.pagar.name:"", receberTable, files.receber?files.receber.name:"", op());
+    // Quando o cabeçalho não bate com o padrão, pede o mapeamento manual antes de processar.
+    const pagarMap = pagarTable ? await ensureColumnMap(files.pagar.name, pagarTable) : null;
+    const receberMap = receberTable ? await ensureColumnMap(files.receber.name, receberTable) : null;
+    loadAndRun(ofxText, pagarTable, files.pagar?files.pagar.name:"", receberTable, files.receber?files.receber.name:"", op(), pagarMap, receberMap);
     saveLS(); showDashboard(); render(); toast("Conciliação automática concluída.");
   }catch(e){
     const el=$("uploadErr"); el.textContent="Falha ao processar: "+e.message; el.classList.add("show");
