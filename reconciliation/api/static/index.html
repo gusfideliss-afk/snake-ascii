@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conciliação Bancária — Consulting Now</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark">CN</div>
+    <div class="wordmark">Consulting&nbsp;Now</div>
+  </div>
+  <span class="brand-sep"></span>
+  <span class="subtitle">Conciliação Bancária</span>
+  <span class="sp"></span>
+  <div class="op-badge">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <input type="text" id="operatorName" placeholder="Operador" value="operador" maxlength="40" title="Nome do operador (registrado no log de auditoria)">
+  </div>
+</header>
+
+<main>
+  <!-- ============ TELA DE UPLOAD ============ -->
+  <section id="uploadScreen" class="upload-wrap">
+    <div class="upload-card">
+      <h1>Nova conciliação</h1>
+      <p class="lead">Importe o extrato bancário (OFX) e os relatórios de Contas a Pagar e a Receber do ERP. O motor cruza tudo automaticamente e destaca só as exceções para você resolver.</p>
+
+      <div class="drops">
+        <label class="drop" id="drop-ofx">
+          <span class="ic">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+          </span>
+          <span class="txt">
+            <span class="req">Obrigatório</span>
+            <b>Extrato Bancário (.OFX)</b>
+            <small id="name-ofx">Clique para selecionar o arquivo .ofx</small>
+          </span>
+          <input type="file" id="file-ofx" accept=".ofx,.OFX">
+        </label>
+
+        <label class="drop" id="drop-pagar">
+          <span class="ic">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7 7 7-7"/></svg>
+          </span>
+          <span class="txt">
+            <span class="opt">Opcional</span>
+            <b>Contas a Pagar (.CSV / .XLSX)</b>
+            <small id="name-pagar">Saídas — serão tratadas como valores negativos</small>
+          </span>
+          <input type="file" id="file-pagar" accept=".csv,.xlsx,.xls">
+        </label>
+
+        <label class="drop" id="drop-receber">
+          <span class="ic">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7-7 7 7"/></svg>
+          </span>
+          <span class="txt">
+            <span class="opt">Opcional</span>
+            <b>Contas a Receber (.CSV / .XLSX)</b>
+            <small id="name-receber">Entradas — serão tratadas como valores positivos</small>
+          </span>
+          <input type="file" id="file-receber" accept=".csv,.xlsx,.xls">
+        </label>
+      </div>
+
+      <div class="err-msg" id="uploadErr"></div>
+
+      <div class="upload-actions">
+        <button class="btn-gho" id="btnOpenProject" title="Abrir uma conciliação salva (.concil.json)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Abrir projeto
+        </button>
+        <input type="file" id="fileProject" accept=".json,.concil.json" hidden>
+        <span class="sp"></span>
+        <button class="btn-primary" id="btnConciliar" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          Conciliar
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section id="dashboard" class="hidden">
+    <div class="anchor-strip" id="anchorStrip"></div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <nav class="tabs">
+      <button data-tab="pend" class="active">Pendências <span class="count" id="cnt-pend">0</span></button>
+      <button data-tab="sug">Sugestões <span class="count" id="cnt-sug">0</span></button>
+      <button data-tab="conc">Conciliados <span class="count" id="cnt-conc">0</span></button>
+      <button data-tab="audit">Auditoria <span class="count" id="cnt-audit">0</span></button>
+      <span class="sp"></span>
+      <div class="toolbar">
+        <button class="btn-sec btn-sm" id="btnSaveProject" title="Salvar a conciliação (.concil.json) para retomar depois">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+          Salvar projeto
+        </button>
+        <button class="btn-sec btn-sm" id="btnExportCsv">Exportar CSV</button>
+        <button class="btn-primary btn-sm" id="btnExportXlsx">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          Exportar Excel
+        </button>
+        <button class="btn-gho btn-sm" id="btnNewRecon" title="Nova conciliação">Nova</button>
+      </div>
+    </nav>
+
+    <!-- Pendências (split screen) -->
+    <div class="panel active" id="panel-pend">
+      <div class="split">
+        <div class="col">
+          <div class="col-head">
+            <h3>Extrato Bancário</h3>
+            <span class="cnt" id="pendBankCnt"></span>
+            <span class="sp"></span>
+            <input type="text" class="search" id="searchBank" placeholder="Filtrar...">
+          </div>
+          <div class="rows" id="pendBankRows"></div>
+        </div>
+        <div class="col">
+          <div class="col-head">
+            <h3>Títulos do ERP</h3>
+            <span class="cnt" id="pendErpCnt"></span>
+            <span class="sp"></span>
+            <input type="text" class="search" id="searchErp" placeholder="Filtrar...">
+          </div>
+          <div class="rows" id="pendErpRows"></div>
+        </div>
+      </div>
+      <div class="match-bar">
+        <div class="info" id="matchInfo">Selecione 1 lançamento do banco e 1 ou mais títulos do ERP para conciliar.</div>
+        <button class="btn-gho btn-sm" id="btnClearSel">Limpar seleção</button>
+        <button class="btn-ok" id="btnConfirmMatch" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          Confirmar Match
+        </button>
+      </div>
+    </div>
+
+    <!-- Sugestões -->
+    <div class="panel" id="panel-sug">
+      <div class="list" id="sugList"></div>
+    </div>
+
+    <!-- Conciliados -->
+    <div class="panel" id="panel-conc">
+      <div class="list" id="concList"></div>
+    </div>
+
+    <!-- Auditoria -->
+    <div class="panel" id="panel-audit">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Data/Hora (UTC)</th><th>Operador</th><th>Ação</th><th>Tipo</th><th>Valor</th><th>Detalhe</th></tr></thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal: baixar tarifa bancária -->
+<div class="overlay" id="feeModal">
+  <div class="modal">
+    <h2>Baixar como despesa bancária</h2>
+    <div class="fee-target" id="feeTarget"></div>
+    <label>Categoria da despesa
+      <select id="feeCategory">
+        <option>Tarifas Bancárias</option>
+        <option>IOF</option>
+        <option>Juros / Encargos</option>
+        <option>Impostos (IR/CSLL)</option>
+        <option>Tarifa Pix / TED / DOC</option>
+        <option>Outras Despesas Bancárias</option>
+      </select>
+    </label>
+    <label>Observação (opcional)
+      <input type="text" id="feeDetail" placeholder="ex: manutenção de conta - janeiro" maxlength="120">
+    </label>
+    <div class="modal-actions">
+      <button class="btn-warn" id="btnFeeConfirm">Baixar despesa</button>
+      <button class="btn-sec" id="btnFeeCancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: mapeamento manual de colunas do ERP -->
+<div class="overlay" id="mapModal">
+  <div class="modal" style="width:460px">
+    <h2>Mapear colunas — <span id="mapFileName"></span></h2>
+    <div class="fee-target" id="mapHint">Não reconhecemos as colunas de <b>Data</b> e/ou <b>Valor</b> automaticamente. Aponte-as abaixo (os demais campos são opcionais).</div>
+    <div id="mapFields" style="display:flex;flex-direction:column;gap:11px"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="btnMapConfirm">Confirmar mapeamento</button>
+      <button class="btn-sec" id="btnMapCancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

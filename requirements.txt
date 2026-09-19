@@ -1,1 +1,12 @@
 windows-curses
+
+# Ferramenta de conciliacao bancaria (reconciliation/)
+pandas>=2.0
+openpyxl>=3.1
+rapidfuzz>=3.0
+python-dateutil>=2.8
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+pytest>=7.4
+httpx>=0.27  # usado pelo fastapi.testclient nos testes da API
